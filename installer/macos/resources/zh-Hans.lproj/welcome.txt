@@ -1,0 +1,7 @@
+Pulvis 1.0 适用于 macOS
+
+安装前请关闭宿主。安装程序会在系统的 VST3 和 Audio Units 目录中安装 Pulvis Freeze FX、Grain Osc 和 Grain Sample。三款插件均已内置 Csound。
+
+重新打开宿主，扫描插件并搜索 Pulvis。Logic Pro 用户请选择 Audio Units。音频轨使用 Freeze FX，接收 MIDI 的乐器轨使用两款 Grain 乐器。
+
+在 Grain Sample 中选择采样槽，点击“载入 WAV”。请将原始 WAV 与工程一同保存。“定位”会校验所选文件是否与原文件一致。

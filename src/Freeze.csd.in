@@ -1,0 +1,67 @@
+<CsoundSynthesizer>
+<CsOptions>
+-n -d -m0
+</CsOptions>
+<CsInstruments>
+sr = @SAMPLE_RATE@
+ksmps = 32
+nchnls = 2
+nchnls_i = 2
+0dbfs = 1
+#define PULVIS_PROJECT_STATE #1#
+chn_k "saved_serial", 2
+chn_k "saved_table", 2
+chn_k "saved_head", 2
+chn_k "saved_count", 2
+chn_k "bpm", 1
+chn_k "pulvis_85_scale", 1
+chn_k "pulvis_85_sync", 1
+chn_k "pulvis_85_scalemode", 1
+chn_k "pulvis_85_keyroot", 1
+chn_k "pulvis_quality", 1
+gkProjectRestoreFrames init @RESTORE_COUNT@
+giSnapA ftgen 81, 0, -int(8 * sr), -2, 0
+giSnapB ftgen 82, 0, -int(8 * sr), -2, 0
+giView ftgen 85, 0, -736, -2, 0
+@GRAIN_CORE@
+
+instr 1
+    aL, aR ins
+    aRecord = (aL + aR) * 0.5
+    iFrames = int(8 * sr)
+    iRing ftgentmp 0, 0, -iFrames, -2, 0
+    kCapture chnget "capture"
+    kSource chnget "source"
+    kMix chnget "mix"
+    kDensity chnget "density"
+    kSize chnget "size"
+    kPosition chnget "position"
+    kGain chnget "gain"
+    kBypass chnget "bypass"
+    kReverse chnget "reverse"
+    kFreeze chnget "freeze"
+    kFeedback chnget "feedback"
+    kPitch chnget "pitch"
+    kPitchJitter chnget "pitch_jitter"
+    kPosJitter chnget "pos_jitter"
+    kWindow chnget "window"
+    kPan chnget "pan"
+    kSpread chnget "spread"
+    kSeed chnget "seed"
+    kTimeJitter chnget "time_jitter"
+    aWetL, aWetR CMGrainCoreExtended aRecord, 1, iRing, iFrames, sr, kDensity, kSize, kPosition, kPosJitter/100, kPitch, kPitchJitter, round(kWindow), kPan/100, kSpread/100, kFreeze, round(kSeed), kTimeJitter/100, kReverse, kFeedback, kSource, giSnapA, giSnapB, kCapture, giView
+    aMix interp kMix, 0, 1
+    aGain interp ampdb(kGain), 0, 1
+    aOutL limit (aL + aMix * (aWetL - aL)) * aGain, -1, 1
+    aOutR limit (aR + aMix * (aWetR - aR)) * aGain, -1, 1
+    aBypass interp kBypass, 0, 1
+    aOutL = aOutL + aBypass * (aL - aOutL)
+    aOutR = aOutR + aBypass * (aR - aOutR)
+    outs aOutL, aOutR
+endin
+</CsInstruments>
+<CsScore>
+i 1 0 -1
+f 0 z
+</CsScore>
+</CsoundSynthesizer>

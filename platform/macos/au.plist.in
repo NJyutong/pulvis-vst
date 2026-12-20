@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundlePackageType</key><string>BNDL</string>
+  <key>CFBundleVersion</key><string>1.0.0</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Zhang Shengwei</string>
+  <key>AudioComponents</key>
+  <array>
+    <dict>
+      <key>factoryFunction</key><string>AUWrapperFactory</string>
+      <key>description</key><string>@product@</string>
+      <key>name</key><string>Pulvis: @product@</string>
+      <key>manufacturer</key><string>Plvs</string>
+      <key>subtype</key><string>@subtype@</string>
+      <key>type</key><string>@type@</string>
+      <key>version</key><integer>65536</integer>
+    </dict>
+  </array>
+  <key>AudioUnit SupportedNumChannels</key>
+  <array>
+    <dict><key>Inputs</key><integer>@input1@</integer><key>Outputs</key><integer>1</integer></dict>
+    <dict><key>Inputs</key><integer>@input2@</integer><key>Outputs</key><integer>2</integer></dict>
+  </array>
+</dict>
+</plist>

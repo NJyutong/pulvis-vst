@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Pulvis 1.0 · VST3 + AU</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check>
+    <allowed-os-versions><os-version min="12.0"/></allowed-os-versions>
+  </volume-check>
+  <welcome file="welcome.txt" mime-type="text/plain"/>
+  <license file="LICENSE.txt" mime-type="text/plain"/>
+  <choices-outline><line choice="plugins"/></choices-outline>
+  <choice id="plugins" visible="false" title="Pulvis VST3 + AU">
+    <pkg-ref id="io.github.njyutong.pulvis.plugins"/>
+  </choice>
+  <pkg-ref id="io.github.njyutong.pulvis.plugins" version="1.0" onConclusion="none">Plugins.pkg</pkg-ref>
+</installer-gui-script>

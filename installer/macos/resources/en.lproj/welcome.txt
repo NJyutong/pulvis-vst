@@ -1,0 +1,7 @@
+Pulvis 1.0 for macOS
+
+Close your DAW before installing. This installer adds Pulvis Freeze FX, Grain Osc and Grain Sample to the system VST3 and Audio Units folders. Csound is included.
+
+Reopen your DAW, rescan plugins and search for Pulvis. In Logic Pro, choose Audio Units. Use Freeze FX on an audio track and the two Grain instruments on MIDI instrument tracks.
+
+In Grain Sample, select a slot and choose Load WAV. Save your original WAVs with the project. Locate checks that you have chosen an identical copy.
