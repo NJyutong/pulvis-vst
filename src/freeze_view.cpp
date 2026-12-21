@@ -385,6 +385,7 @@ class FreezeView final : public EditorView {
     }
     void resetAt(int x,int y) override { const int id=parameterAt(x,y); if(id>=0) click(id,controls[id].initial); }
     void refresh() override {
+        if(ctl->overlay==3&&licenseSheet.refresh())redraw();
         if (releasePending) releaseGesture();
         auto next=ctl->latestDisplay();
         bool changed=meter.update(next) || next.frame!=display.frame || next.audio!=display.audio ||

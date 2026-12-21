@@ -59,6 +59,8 @@ jobs:
           cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DPULVIS_REBUILT_CSOUND=ON "-DCSOUND_ROOT=$PWD/deps/runtime/sdk"
           cmake --build build --config Release --target PulvisFreezeFX PulvisGrainOsc PulvisGrainSample validator pulvis_instrument_stress pulvis_license_test --parallel 3
           node tests/licensing.mjs ./build/Release/pulvis_license_test.exe
+          # Synthetic status-only probe. No client certificate was issued for this serial.
+          & ./build/Release/pulvis_license_test.exe remote d78ebfee639f0ca4a7a00203d7361947 restore
           $plugins = Join-Path $PWD 'build/VST3/Release'
           node tests/phrase.mjs build/fixture.wav
           & ./build/validation/Release/pulvis_instrument_stress.exe --regression $plugins "$PWD/build/fixture.wav"

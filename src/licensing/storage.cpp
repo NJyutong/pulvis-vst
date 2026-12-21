@@ -168,22 +168,34 @@ void Manager::load(){
         }
     }catch(...){current.status=Status::Storage;}
 }
+bool Manager::hasCertificate() const{
+    auto path=file();
+    return fs::is_regular_file(path)&&fs::file_size(path)>10;
+}
+void Manager::applyUpdate(const std::string& bytes,bool remote){
+    try{
+        Decision update,old;
+        auto checked=checkDecision(bytes,keys(),update);
+        if(checked!=Status::Valid){message=checked;return;}
+        if(remote&&(current.id!=update.id||current.signingKey!=update.key)){
+            message=Status::Scope;return;
+        }
+        auto dir=file().parent_path()/"status"/update.id;
+        auto previous=latest(dir,keys(),update.id,update.key,old);
+        if(previous!=Status::Valid&&previous!=Status::Revoked){message=previous;return;}
+        if(update.revision<=old.revision){message=Status::Stale;return;}
+        auto dest=dir/(std::to_string(update.revision)+".pulvisstatus");
+        save(dest,bytes,true);
+        if(read(dest)!=bytes){message=Status::Storage;return;}
+        load();message=Status::Updated;return;
+    }catch(...){message=Status::Storage;}
+}
 void Manager::importFile(const fs::path& path){
     if(path.empty())return;
     try{
         if(path.extension()==".pulvisstatus"){
             auto bytes=read(path);
-            Decision update,old;
-            auto checked=checkDecision(bytes,keys(),update);
-            if(checked!=Status::Valid){message=checked;return;}
-            auto dir=file().parent_path()/"status"/update.id;
-            auto previous=latest(dir,keys(),update.id,update.key,old);
-            if(previous!=Status::Valid&&previous!=Status::Revoked){message=previous;return;}
-            if(update.revision<=old.revision){message=Status::Stale;return;}
-            auto dest=dir/(std::to_string(update.revision)+".pulvisstatus");
-            save(dest,bytes,true);
-            if(read(dest)!=bytes){message=Status::Storage;return;}
-            load();message=Status::Updated;return;
+            applyUpdate(bytes,false);return;
         }
         if(path.extension()!=".pulvislicense"){message=Status::Damaged;return;}
         auto data=read(path);
@@ -192,7 +204,11 @@ void Manager::importFile(const fs::path& path){
         if(parsed.status!=Status::Valid){message=parsed.status;return;}
         Decision state;
         auto allowed=latest(file().parent_path()/"status"/parsed.id,keys(),parsed.id,parsed.signingKey,state);
-        if(allowed!=Status::Valid){message=allowed;return;}
+        if(allowed!=Status::Valid){
+            // Remember a re-imported revoked grant for later remote restoration.
+            if(allowed==Status::Revoked&&!fs::exists(file())){save(file(),data,true);load();}
+            message=allowed;return;
+        }
         save(file(),data);current=parsed;message=Status::Valid;
     }catch(...){message=Status::Storage;}
 }

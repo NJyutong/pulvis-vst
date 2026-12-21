@@ -53,6 +53,8 @@ jobs:
               -DSDK_ROOT="$sdk" -DCSOUND_ROOT="$cs" -DAUDIOUNIT_ROOT="$apple"
           cmake --build "$build" --config Release --target pulvis_mac_all pulvis_license_test --parallel 3
           node tests/licensing.mjs "$build/Release/pulvis_license_test"
+          # Synthetic status-only probe. No client certificate was issued for this serial.
+          "$build/Release/pulvis_license_test" remote d78ebfee639f0ca4a7a00203d7361947 restore
           paths="$build/paths/Release"
           validator=$(cat "$paths/validator")
           cp "$paths/editor-test" build/macos-editor-test.txt

@@ -1,5 +1,5 @@
 #pragma once
-#include "license.hpp"
+#include "sync.hpp"
 #include "../panel.hpp"
 #include <ctime>
 namespace pulvis::panel {
@@ -8,7 +8,17 @@ struct LicenseSheet {
     bool confirming=false,copied=false;
     using S=licensing::Status;
     LicenseSheet(){manager.initialize();}
-    void open(){confirming=copied=false;manager.load();}
+    unsigned generation=0;
+    bool refresh(){
+        auto value=licensing::syncGeneration();
+        if(value==generation)return false;
+        generation=value;
+        auto message=manager.message;
+        manager.load();
+        if(manager.message==S::Personal)manager.message=message;
+        return true;
+    }
+    void open(){generation=licensing::syncGeneration();confirming=copied=false;manager.load();}
     void click(int x,int y,int language,int& overlay){
         if(x<114||x>=686||y<54||y>=426||(x>635&&y<99)){overlay=1;return;}
         bool remove=confirming;

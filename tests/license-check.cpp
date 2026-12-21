@@ -1,26 +1,46 @@
-#include "licensing/license.hpp"
+#include "licensing/sync.hpp"
+#include "trusted.hpp"
 #include <iostream>
+#include <fstream>
 #include <iterator>
 int main(int argc,char** argv){
     using namespace pulvis::licensing;
+    if(argc==4&&std::string(argv[1])=="remote"){
+        auto data=fetchStatus(argv[2]);
+        Decision d;
+        if(checkDecision(data,trustedKeys,d)!=Status::Valid||d.id!=argv[2]||
+           (d.revoked?"revoke":"restore")!=std::string(argv[3]))return 33;
+        std::cout<<"PASS HTTPS signed status "<<d.revision;
+        return 0;
+    }
     if(argc==5&&std::string(argv[1])=="updates"){
         Manager m(argv[3],argv[2]);
         auto dir=std::filesystem::path(argv[3]).parent_path();
         m.importFile(argv[4]);
         if(m.current.status!=Status::Valid)return 20;
+        auto response=[&](const char* name){
+            std::ifstream in(dir/name,std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in),{});
+        };
+        m.applyUpdate(response("other.pulvisstatus"),true);
+        if(m.message!=Status::Scope||m.current.status!=Status::Valid)return 30;
         m.importFile(dir/"other.pulvisstatus");
         if(m.current.status!=Status::Valid)return 21;
         m.importFile(dir/"bad.pulvisstatus");
         if(m.message!=Status::BadSignature)return 22;
-        m.importFile(dir/"stop.pulvisstatus");
+        m.applyUpdate(response("stop.pulvisstatus"),true);
         if(m.current.status!=Status::Revoked)return 23;
         Manager restart(argv[3],argv[2]);
         restart.load();
         if(restart.current.status!=Status::Revoked)return 24;
+        restart.applyUpdate("",true);
+        if(restart.current.status!=Status::Revoked)return 31;
         restart.remove();restart.importFile(argv[4]);
         if(restart.message!=Status::Revoked)return 25;
-        restart.importFile(dir/"again.pulvisstatus");
-        restart.importFile(argv[4]);
+        if(restart.current.status!=Status::Revoked)return 34;
+        restart.applyUpdate(response("again.pulvisstatus"),true);
+        if(restart.current.status!=Status::Valid)return 32;
+        restart.applyUpdate(response("again.pulvisstatus"),true);
         if(restart.current.status!=Status::Valid)return 26;
         restart.importFile(dir/"stop.pulvisstatus");
         if(restart.message!=Status::Stale)return 27;

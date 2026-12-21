@@ -93,4 +93,4 @@ for(const type of ['artist','project','studio','enterprise','oem']){
  run([ring,join(dir,'active.pulvislicense'),issued])
  assert.equal(run(['identity',profile]),input.binding)
 }finally{rmSync(dir,{recursive:true,force:true})}
-console.log('PASS revoke, restore, replay rejection, offline Ed25519, scope, version, expiry, rotation, free IDs, rename, rebind, issuer CLI, import, persistence, rejection and removal')
+console.log('PASS offline cache, remote scope, revoke, restore, replay rejection, offline Ed25519, scope, version, expiry, rotation, free IDs, rename, rebind, issuer CLI, import, persistence, rejection and removal')

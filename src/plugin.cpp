@@ -1,4 +1,5 @@
 #include <limits>
+#include "licensing/sync.hpp"
 #include <cstring>
 #include "engine.hpp"
 #include "freeze_view.hpp"
@@ -57,6 +58,7 @@ bool readState(IBStream* stream, Values& values, Snapshot* snapshot = nullptr) {
     return true;
 }
 class Controller final : public FreezeController {
+    std::shared_ptr<licensing::Sync> licenseSync=licensing::subscribe();
 public:
     IPlugView* PLUGIN_API createView(FIDString name) override {
         return name && std::strcmp(name, ViewType::kEditor)==0 ? createFreezeView(*this) : nullptr;

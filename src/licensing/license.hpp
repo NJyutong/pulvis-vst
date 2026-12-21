@@ -30,6 +30,8 @@ struct Manager {
     std::string binding;
     Status message = Status::Personal;
     void load();
+    bool hasCertificate() const;
+    void applyUpdate(const std::string& bytes,bool remote);
     void initialize();
     std::string activationCode() const;
     void importFile(const std::filesystem::path&);

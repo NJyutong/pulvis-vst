@@ -4,6 +4,7 @@
 #include <future>
 #include <chrono>
 #include <limits>
+#include "licensing/sync.hpp"
 #include "instrument_engine.hpp"
 #include "base/source/fstreamer.h"
 #include <string_view>
@@ -153,6 +154,7 @@ void resolveBank(SampleSlots& slots) {
 }
 
 class Controller final : public EditController {
+    std::shared_ptr<licensing::Sync> licenseSync=licensing::subscribe();
 public:
     static FUnknown* make(void*) { return static_cast<IEditController*>(new Controller); }
     tresult PLUGIN_API initialize(FUnknown* context) override {

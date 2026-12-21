@@ -558,6 +558,7 @@ class GrainView final : public EditorView {
         if (id>=0 && !instrumentControls[id].toggle) click(id,instrumentInitial(id));
     }
     void refresh() override {
+        if(ctl->overlay==3&&licenseSheet.refresh())redraw();
         ctl->pollLoad();
         ctl->pollPreview();
         {
