@@ -13,6 +13,7 @@
 #include <shlobj.h>
 #else
 #include <unistd.h>
+#include <IOKit/IOKitLib.h>
 #include <SystemConfiguration/SystemConfiguration.h>
 #endif
 namespace pulvis::licensing {
@@ -55,6 +56,27 @@ std::string computerName(){
     bool ok=CFStringGetCString(name,utf8,sizeof(utf8),kCFStringEncodingUTF8);
     CFRelease(name);
     return ok?utf8:"";
+#endif
+}
+// Only queried for commercial requests and certificate verification.
+std::string deviceIdentity(){
+#ifdef _WIN32
+    char value[128]{};
+    DWORD size=sizeof(value);
+    if(RegGetValueA(HKEY_LOCAL_MACHINE,"SOFTWARE\\Microsoft\\Cryptography","MachineGuid",
+                    RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,nullptr,value,&size)!=ERROR_SUCCESS)return {};
+    return value;
+#else
+    auto service=IOServiceGetMatchingService(kIOMainPortDefault,IOServiceMatching("IOPlatformExpertDevice"));
+    if(!service)return {};
+    auto uuid=IORegistryEntryCreateCFProperty(service,CFSTR("IOPlatformUUID"),kCFAllocatorDefault,0);
+    IOObjectRelease(service);
+    if(!uuid)return {};
+    char value[128]{};
+    bool ok=CFGetTypeID(uuid)==CFStringGetTypeID()&&
+        CFStringGetCString(static_cast<CFStringRef>(uuid),value,sizeof(value),kCFStringEncodingUTF8);
+    CFRelease(uuid);
+    return ok?value:"";
 #endif
 }
 std::string randomId(){
@@ -106,6 +128,13 @@ void Manager::initialize(){
         if(binding.empty())message=Status::Storage;
     }catch(...){message=Status::Storage;}
 }
+std::string Manager::activationCode()const{
+    if(binding.size()!=65)return {};
+    auto device=deviceIdentity();
+    if(device.empty())return {};
+    auto code=bindComputer(binding.substr(0,32),"device/3\n"+device);
+    return code.size()==65?binding+code.substr(32):std::string{};
+}
 void Manager::load(){
     current={};message=Status::Personal;
     initialize();
@@ -114,7 +143,7 @@ void Manager::load(){
         if(!fs::exists(path))return;
         auto bytes=read(path);
         if(bytes=="emerging\n")current.status=Status::Emerging;
-        else current=verify(bytes,keys(),std::time(nullptr),binding);
+        else current=verify(bytes,keys(),std::time(nullptr),activationCode());
     }catch(...){current.status=Status::Storage;}
 }
 void Manager::importFile(const fs::path& path){
@@ -123,7 +152,7 @@ void Manager::importFile(const fs::path& path){
         if(path.extension()!=".pulvislicense"){message=Status::Damaged;return;}
         auto data=read(path);
         initialize();
-        auto parsed=verify(data,keys(),std::time(nullptr),binding);
+        auto parsed=verify(data,keys(),std::time(nullptr),activationCode());
         if(parsed.status!=Status::Valid){message=parsed.status;return;}
         save(file(),data);current=parsed;message=Status::Valid;
     }catch(...){message=Status::Storage;}

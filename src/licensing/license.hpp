@@ -24,6 +24,7 @@ struct Manager {
     Status message = Status::Personal;
     void load();
     void initialize();
+    std::string activationCode() const;
     void importFile(const std::filesystem::path&);
     void declareEmerging();
     void remove();

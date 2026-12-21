@@ -97,4 +97,4 @@ Sample slot path, SHA-256 and MIDI root note are saved as plugin-state metadata,
 
 ## Source parity and verification
 
-`GrainOsc.txt` and `GrainSample.txt` are byte-identical copies of the Pro modules. Their host parameter ranges are adapted to VST parameters and are recorded above. See [previous checks](BACKEND-REVIEW.md) for MIDI and host validation. A full control-by-control comparison with Pulvis Pro remains open.
+`GrainOsc.txt` and `GrainSample.txt` are byte-identical copies of the Pro modules. Their host parameter ranges are adapted to VST parameters and are recorded above. See [host validation](BUILD-AND-TEST.md) for test instructions. A full control-by-control comparison with Pulvis Pro remains open.

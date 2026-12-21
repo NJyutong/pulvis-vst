@@ -15,7 +15,8 @@ struct LicenseSheet {
         confirming=copied=false;
         try{
             if(x>=545&&x<668&&y>=105&&y<130&&!manager.binding.empty()){
-                copied=licensing::copyBinding(manager.binding);
+                auto code=manager.activationCode();
+                copied=!code.empty()&&licensing::copyBinding(code);
                 if(!copied)manager.message=S::Storage;
                 return;
             }
@@ -47,7 +48,7 @@ struct LicenseSheet {
             case S::BadSignature:return tr(L"Invalid signature",L"签名无效",L"Подпись недействительна");
             case S::Storage:return tr(L"Local file error",L"本地文件读写失败",L"Ошибка доступа к файлу");
             case S::Schema:return tr(L"Unsupported format",L"不支持的证书版本",L"Формат не поддерживается");
-            case S::Binding:return tr(L"Computer changed · rebind required",L"电脑名或安装 ID 已变，请重新绑定",L"Требуется повторная привязка");
+            case S::Binding:return tr(L"Device or installation changed · rebind required",L"设备、电脑名或本机 ID 不匹配，请重新绑定",L"Требуется повторная привязка");
             default:return tr(L"Damaged certificate",L"证书损坏",L"Файл повреждён");
             }
         };

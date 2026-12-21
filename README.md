@@ -1,4 +1,4 @@
-# Pulvis 1.0 — Granular Synthesis Plugins for VST3 and Audio Units
+# Pulvis 1.0 · Granular synthesis for VST3 and Audio Units
 
 <div align="center">
 
@@ -6,17 +6,27 @@
 
 </div>
 
-<p align="center"><a href="https://pulvis.cnquake.xyz/"><img src="assets/osc-en.png" width="760" alt="Grain Osc playing a MIDI note"></a></p>
-
 <p align="center"><strong>Freeze time. Let tones climb.</strong></p>
 
-<p align="center">One Csound effect and two MIDI instruments. Windows VST3 is tested. macOS VST3 and AU are pending verification.</p>
+Pulvis is a granular synthesis suite for Windows and macOS. Turn the decay of a piano chord into a sustained pad, scan a field recording one grain at a time, or build a shifting lead from a single waveform. One audio effect and two MIDI instruments share the same controls for grain length, density and spread.
+
+<p align="center"><a href="https://pulvis.cnquake.xyz/"><img src="assets/osc-en.png" width="760" alt="Grain Osc playing a MIDI note"></a></p>
 
 <p align="center"><a href="assets/freeze-en.png"><img src="assets/freeze-en.png" width="46%" alt="Freeze FX playing a captured snapshot"></a> <a href="assets/sample-en.png"><img src="assets/sample-en.png" width="46%" alt="Grain Sample scanning a WAV file"></a></p>
 
-## Installation
+## Plugins
 
-<p align="center"><img src="assets/windows-x64.png" width="231" alt="Windows x64"></p>
+- **Pulvis Freeze FX** records the last eight seconds of live audio. Stop the recorder with the snowflake or take a snapshot to play while recording continues.
+- **Pulvis Grain Sample** plays grains from eight external WAV slots. Each slot has its own MIDI root note. Scan the file, hold a position or reverse the grains.
+- **Pulvis Grain Osc** creates grains from a sine, triangle, sawtooth or square wave. Adjust phase warp and scatter to move from a steady tone to a wider texture.
+
+All three default to stereo. A mono output averages the two channels. Freeze accepts mono or stereo input. The instruments follow the most recently pressed note and return to the last key still held.
+
+## Downloads and installation
+
+<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-universal.svg" width="231" alt="macOS Universal · VST3 + AUv2"></a></p>
+
+Both buttons open the official release list. Choose a published version and check its system requirements and license. The PSAL 1.0 candidate is still under review. The filenames below describe its packaging.
 
 ### Windows x64 · VST3
 
@@ -26,7 +36,7 @@
 
 ### macOS 12+ · VST3 and AUv2
 
-The [macOS workflow](.github/workflows/macos.yml) targets Apple Silicon and Intel. **Mac builds and host tests are pending.** After a successful run, download the installer artifact from Actions, unzip it and double-click `Pulvis-1.0-macos-universal.pkg`. The default test package has no Developer ID signature or notarization. macOS may block it. For distribution, see [building and signing](docs/BUILD-AND-TEST.md).
+The universal installer `Pulvis-1.0-macos-universal.pkg` includes VST3 and AUv2 for Apple silicon and Intel. Close your DAW before installation. The [macOS workflow](.github/workflows/macos.yml) checks both formats. Test packages lack Developer ID signing and notarization and may be blocked by macOS.
 
 The installer targets `/Library/Audio/Plug-Ins/VST3` and `/Library/Audio/Plug-Ins/Components`. Rescan your DAW and select AU in Logic Pro. The Mac build uses the same resizable panel, controls and Field, Wave and FFT views as Windows. Use **Option-click** for numeric input and **Control-click** for a right-click. The screenshots were captured on Windows.
 
@@ -37,15 +47,7 @@ Back up your projects and WAVs and close the DAW. Run the new installer to updat
 
 </details>
 
-The [CsModular edition](https://github.com/NJyutong/csmodular-pulvis) is distributed separately. See the [backend review](docs/BACKEND-REVIEW.md) for test results and limitations.
-
-## Plugins
-
-- **Pulvis Freeze FX** records the last eight seconds of live audio. Stop the recorder with the snowflake or take a snapshot to play while recording continues.
-- **Pulvis Grain Sample** plays grains from eight external WAV slots. Each slot has its own MIDI root note. Scan the file, hold a position or reverse the grains.
-- **Pulvis Grain Osc** creates grains from a sine, triangle, sawtooth or square wave. Adjust phase warp and scatter to move from a steady tone to a wider texture.
-
-All three default to stereo. A mono output averages the two channels. Freeze accepts mono or stereo input. The instruments follow the most recently pressed note and return to the last key still held.
+The [CsModular edition](https://github.com/NJyutong/csmodular-pulvis) is distributed separately.
 
 ## Quick Start
 
@@ -91,6 +93,6 @@ This audit candidate uses the [Pulvis Source-Available License v1.0](LICENSE) (P
 
 You may study, privately modify and compile source and share clearly identified modified source noncommercially under §6. Unauthorized binary distribution, repackaging, resale and commercial integration are prohibited. The De-Claude clause restricts Anthropic and Claude processing under §8. Contact the rightsholder at njyutongz@gmail.com privately for commercial terms. The full license and signed agreements govern.
 
-Open Settings → License Manager to declare eligibility, inspect terms or import and remove an offline certificate. Free use needs no account or activation. This candidate ships without a production signing public key. [Commercial terms](COMMERCIAL_LICENSE.md) · [FAQ](LICENSING_FAQ.md) · [Third-party notices](SOURCES.md)
+Open **Settings → License Manager** to view your local license ID. Free use requires no registration. For commercial activation, copy the binding code and send it privately to the rightsholder. Import the signed `.pulvislicense` file on that computer. The code includes your local ID and digests derived from the computer name and device identifier. No data is sent automatically. Contact the rightsholder for reissue after a computer name or device change.
 
-All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
+[Commercial licensing](COMMERCIAL_LICENSE.md) · [Sources](SOURCES.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Documentation](docs/README.md)

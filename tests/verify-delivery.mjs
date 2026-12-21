@@ -15,7 +15,7 @@ function scan(dir){
   const path=join(dir,f.name)
   if(f.isDirectory()){scan(path);continue}
   assert(f.isFile(),path)
-  assert(!['.p8','.key','.pem','.p12','.pfx','.pulvislicense','.jwk'].includes(extname(path).toLowerCase()),path)
+  assert(!['.p8','.key','.pem','.p12','.pfx','.pulvislicense','.jwk','.dpapi'].includes(extname(path).toLowerCase()),path)
   const data=readFileSync(path)
   for(const s of ['PRIVATE KEY-----','issuer.mjs','BEGIN OPENSSH PRIVATE']){
    assert(!data.includes(s)&&!data.includes(Buffer.from(s,'utf16le')),path)
@@ -27,6 +27,9 @@ assert(root)
 for(const name of ['Pulvis Freeze FX','Pulvis Grain Osc','Pulvis Grain Sample']){
  const path=join(root,name+'.vst3')
  scan(path)
+ const modulePath=process.platform==='darwin'?join(path,'Contents','MacOS',name):join(path,'Contents','x86_64-win',name+'.vst3')
+ const official=readFileSync('CMakeLists.txt','utf8').match(/pulvis-01=[0-9a-f]{64}/)?.[0]
+ assert(official&&readFileSync(modulePath).includes(official),'Missing official verification key in '+name)
  const licenses=join(path,'Contents','Resources','licenses')
  for(const [file,source] of Object.entries(resources)){
   assert(readFileSync(join(licenses,file)).equals(readFileSync(source)),file)

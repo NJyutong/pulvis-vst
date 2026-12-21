@@ -1,4 +1,4 @@
-# 微粒（Pulvis 1.0）—— VST3 与 Audio Units 颗粒合成插件
+# 微粒 Pulvis 1.0 · VST3 与 Audio Units 颗粒合成插件
 
 <div align="center">
 
@@ -6,17 +6,27 @@
 
 </div>
 
-<p align="center"><a href="https://pulvis.cnquake.xyz/"><img src="assets/osc-zh-CN.png" width="760" alt="Grain Osc 颗粒振荡器中文面板"></a></p>
-
 <p align="center"><strong>把时间停驻，让音色生长。</strong></p>
 
-<p align="center">基于 Csound 的一款音频效果器和两款 MIDI 乐器。Windows VST3 已通过测试，macOS VST3 和 AU 待验证。</p>
+微粒（Pulvis）是一套适用于 Windows 和 macOS 的颗粒合成插件。你可以把钢琴和弦的尾音延展成持续的铺底音色，在一段环境录音中逐粒探索细节，也可以从简单的波形出发，设计富有动态的主奏音色。一款音频效果器和两款 MIDI 乐器共用同一套颗粒时长、密度与散布控制。
+
+<p align="center"><a href="https://pulvis.cnquake.xyz/"><img src="assets/osc-zh-CN.png" width="760" alt="Grain Osc 颗粒振荡器中文面板"></a></p>
 
 <p align="center"><a href="assets/freeze-zh-CN.png"><img src="assets/freeze-zh-CN.png" width="46%" alt="Freeze FX 冻结效果器中文面板"></a> <a href="assets/sample-zh-CN.png"><img src="assets/sample-zh-CN.png" width="46%" alt="Grain Sample 颗粒采样器中文面板"></a></p>
 
-## 安装与卸载
+## 三款插件
 
-<p align="center"><img src="assets/windows-x64.png" width="231" alt="Windows x64"></p>
+- **Pulvis Freeze FX（冻结效果器）** 记录最近 8 秒的实时音频。点击雪花可暂停写入，也可以捕捉一份快照，在继续录音时播放快照。
+- **Pulvis Grain Sample（颗粒采样器）** 提供 8 个外部 WAV 槽，每个槽可以单独设置 MIDI 根音。可扫描文件、锁定位置或反向播放颗粒。
+- **Pulvis Grain Osc（颗粒振荡器）** 从正弦波、三角波、锯齿波或方波生成颗粒。调节相位扭曲与散布，可以让稳定的长音逐渐展开。
+
+三款插件默认输出立体声，宿主请求单声道时输出左右声道均值。Freeze 支持单声道和立体声输入。两款乐器优先播放最后按下的音符，松键后回到仍按住的上一个音符。
+
+## 下载与安装
+
+<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-universal.svg" width="231" alt="macOS Universal · VST3 + AUv2"></a></p>
+
+两个下载按钮均指向官方发布页。请按版本查看系统要求和随附许可。采用 PSAL 1.0 的候选版仍在审核中，下列文件名用于说明该版本的安装方式。
 
 ### Windows x64 · VST3
 
@@ -26,7 +36,7 @@
 
 ### macOS 12 及以上 · VST3 与 AUv2
 
-[macOS 自动构建流程](.github/workflows/macos.yml)面向 Apple Silicon 和 Intel。**Mac 构建和宿主测试尚待验证。** 工作流成功后，从 Actions 下载安装包产物，解压并双击 `Pulvis-1.0-macos-universal.pkg`。默认测试包没有 Developer ID 签名和公证，macOS 可能会拦截。公开分发前请参阅[构建与签名说明](docs/BUILD-AND-TEST.md)。
+通用安装包 `Pulvis-1.0-macos-universal.pkg` 同时支持 Apple 芯片和 Intel 处理器，包含 VST3 与 AUv2。安装前请退出宿主。[macOS 构建流程](.github/workflows/macos.yml)会验证两种格式。测试包未经 Developer ID 签名和公证，macOS 可能会阻止安装。
 
 插件安装到 `/Library/Audio/Plug-Ins/VST3` 和 `/Library/Audio/Plug-Ins/Components`。在宿主中重新扫描，Logic Pro 用户选择 AU。macOS 与 Windows 共用可缩放面板、控件和粒子、波形、FFT 三种视图。Mac 上按住 **Option** 单击可输入数值，按住 **Control** 单击相当于右键。截图来自 Windows。
 
@@ -37,15 +47,7 @@
 
 </details>
 
-[CsModular 版](https://github.com/NJyutong/csmodular-pulvis)单独发布。测试结果和已知限制见[后端审查记录](docs/BACKEND-REVIEW.md)。
-
-## 三款插件
-
-- **Pulvis Freeze FX（冻结效果器）** 记录最近 8 秒的实时音频。点击雪花可暂停写入，也可以捕捉一份快照，在继续录音时播放快照。
-- **Pulvis Grain Sample（颗粒采样器）** 提供 8 个外部 WAV 槽，每个槽可以单独设置 MIDI 根音。可扫描文件、锁定位置或反向播放颗粒。
-- **Pulvis Grain Osc（颗粒振荡器）** 从正弦波、三角波、锯齿波或方波生成颗粒。调节相位扭曲与散布，可以让稳定的长音逐渐展开。
-
-三款插件默认输出立体声，宿主请求单声道时输出左右声道均值。Freeze 支持单声道和立体声输入。两款乐器优先播放最后按下的音符，松键后回到仍按住的上一个音符。
+[CsModular 版](https://github.com/NJyutong/csmodular-pulvis)单独发布。
 
 ## 快速上手
 
@@ -91,6 +93,6 @@ Copyright © 2026 Zhang Shengwei
 
 可阅读、研究、私下修改及编译源码，依第 6 条标明改动后可非商业分享修改版源码。未经授权不得分发二进制文件、重新打包发行、转售或商业集成。第 8 条 De-Claude 对 Anthropic 和 Claude 处理源码作出专项限制。商业授权请私下联系权利人（njyutongz@gmail.com）。完整条件以许可协议和双方签订的合同为准。
 
-在“设置 → 授权管理”中可申报资格、查看条款、导入或移除离线证书。免费使用无需注册或激活。本候选版尚未配置正式签发公钥。[简体中文参考译本](docs/licensing/LICENSE.zh-CN.md) · [常见问题](LICENSING_FAQ.md) · [第三方声明](SOURCES.md)
+在**设置 → 授权管理**中可查看本机许可证 ID。免费使用无需注册。商业用户请点击“复制绑定码”，私下发送给权利人，再在原电脑上导入签名的 `.pulvislicense` 文件。绑定码包含本机 ID、由电脑名生成的机器码和由设备标识生成的设备码。插件不会自动上传这些信息。电脑改名或更换设备后，请联系权利人办理补发。
 
-首次打开任一插件界面时，系统会自动为所有用户（包括个人免费用户）随机生成本机许可证 ID。同一系统账户下的三个插件共用该 ID。绑定码由该 ID 和根据 ID 与电脑名计算出的摘要组成。插件不读取硬件序列号，也不会自动上传信息。更改电脑名后，商业用户可申请补发原授权范围内的证书，无需重复购买。免费用户仍可离线使用。
+[商业授权](COMMERCIAL_LICENSE.md) · [源码来源](SOURCES.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [开发文档](docs/README.md)

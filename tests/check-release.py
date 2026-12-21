@@ -32,7 +32,7 @@ for name in guides:
         check(name == token or token in guide, f"{name} missing {token}")
     check("njyutongz@gmail.com" in guide, name + ' contact')
     check("PSAL-1.0" in guide, name + " license")
-    check(guide.count("<img ") == 4, name + " images")
+    check(guide.count("<img ") == 5 and "assets/macos-universal.svg" in guide and "pulvis-vst/releases" in guide, name + " images")
 for path in list(root.glob("*.md")) + list((root / "docs").glob("*.md")):
     doc = path.read_text(encoding="utf-8-sig")
     for a, b in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', doc):
@@ -110,7 +110,7 @@ if "--export" in sys.argv:
         if rel.parts[0] == ".git":
             continue
         check(rel.parts[0].lower() not in {"scripts", "deps", "build", "dist", "artifacts", "backups", "out", "node_modules"}, f"Local folder in export: {rel}")
-        check(path.suffix.lower() not in {".exe", ".dll", ".dylib", ".pkg", ".zip", ".vst3", ".component", ".msi", ".7z", ".dmg", ".obj", ".o", ".a", ".lib", ".pdb", ".wav", ".rpp", ".log", ".pyc", ".ps1", ".bat", ".cmd", ".tar", ".gz", ".xz", ".rar", ".pem", ".key", ".p8", ".p12", ".pfx", ".pulvislicense", ".jwk"}, f"Binary in export: {rel}")
+        check(path.suffix.lower() not in {".exe", ".dll", ".dylib", ".pkg", ".zip", ".vst3", ".component", ".msi", ".7z", ".dmg", ".obj", ".o", ".a", ".lib", ".pdb", ".wav", ".rpp", ".log", ".pyc", ".ps1", ".bat", ".cmd", ".tar", ".gz", ".xz", ".rar", ".pem", ".key", ".p8", ".p12", ".pfx", ".pulvislicense", ".jwk", ".dpapi"}, f"Binary in export: {rel}")
         check(not path.is_symlink(), f"Unexpected link {path}")
         if path.is_file() and path.suffix != ".png":
             check(path.stat().st_size < 2**20, f"Unexpected large file {path}")

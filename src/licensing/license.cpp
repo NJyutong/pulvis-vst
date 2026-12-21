@@ -78,7 +78,7 @@ Certificate verify(View file,View keys,int64_t now,View binding){
     auto error=[](Status status){Certificate result;result.status=status;return result;};
     if(file.empty()||file.size()>4096||file.back()!='\n')return error(Status::Damaged);
     View rest=file;
-    if(file.substr(0,16)=="pulvislicense/1\n")return error(Status::Schema);
+    if(file.substr(0,16)=="pulvislicense/1\n"||file.substr(0,16)=="pulvislicense/2\n")return error(Status::Schema);
     std::array<View,14> fields;
     for(auto& f:fields){
         auto end=rest.find('\n');
@@ -88,7 +88,7 @@ Certificate verify(View file,View keys,int64_t now,View binding){
     }
     auto [schema,key,id,holder,type,product,scope,issued,expires,agreement,lo,hi,device,signature]=fields;
     if(!rest.empty()||!token(key))return error(Status::Damaged);
-    if(schema!="pulvislicense/2")return error(Status::Schema);
+    if(schema!="pulvislicense/3")return error(Status::Schema);
     std::array<uint8_t,64> sig;
     std::array<uint8_t,32> pub;
     std::array<uint8_t,16> serial;
@@ -108,8 +108,8 @@ Certificate verify(View file,View keys,int64_t now,View binding){
     if(!found)return error(Status::UnknownKey);
     if(crypto_ed25519_check(sig.data(),pub.data(),reinterpret_cast<const uint8_t*>(file.data()),
                             file.size()-signature.size()-1)!=0)return error(Status::BadSignature);
-    if(device.size()!=65||device[32]!='.'||!hex(device.substr(0,32),serial)||
-       !hex(device.substr(33),serial)||device!=binding)return error(Status::Binding);
+    if(device.size()!=98||device[65]!='.'||device[32]!='.'||!hex(device.substr(0,32),serial)||
+       !hex(device.substr(33,32),serial)||!hex(device.substr(66),serial)||device!=binding)return error(Status::Binding);
     int64_t start=0,stop=0;
     if(!holderOK(holder)||!token(agreement)||!number(issued,start)||start<1||start>253402300799LL||
        (!expires.empty()&&(!number(expires,stop)||stop<=start||stop>253402300799LL)))return error(Status::Damaged);

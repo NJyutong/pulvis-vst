@@ -15,8 +15,8 @@ function version(s){
 }
 function payload(r){
   check(names.every(k=>typeof r[k]==='string'&&!/[\r\n]/.test(r[k])),'Invalid certificate fields')
-  check(r.schema==='pulvislicense/2'&&r.product==='pulvis-vst','Schema or product mismatch')
-  check(/^[0-9a-f]{32}\.[0-9a-f]{32}$/.test(r.binding),'Invalid installation binding')
+  check(r.schema==='pulvislicense/3'&&r.product==='pulvis-vst','Schema or product mismatch')
+  check(/^[0-9a-f]{32}\.[0-9a-f]{32}\.[0-9a-f]{32}$/.test(r.binding),'Invalid installation binding')
   check(token(r.key)&&token(r.agreement)&&/^[0-9a-f]{32}$/.test(r.id),'Invalid identifier')
   check(r.holder.length&&Buffer.byteLength(r.holder)<=160&&r.holder===r.holder.trim()&&
     Buffer.from(r.holder).toString()===r.holder&&!/[\p{Cc}\u2028-\u202e\u2066-\u2069\ufeff]/u.test(r.holder),'Invalid display name')
@@ -28,7 +28,7 @@ function payload(r){
 export function issue(input,privateKey,now=Math.floor(Date.now()/1000)){
   check(privateKey.type==='private'&&privateKey.asymmetricKeyType==='ed25519','Expected Ed25519 signing key')
   const {key,holder,type,scope,expires='',agreement,min,max,binding}=input
-  const r={schema:'pulvislicense/2',key,id:randomBytes(16).toString('hex'),holder,type,product:'pulvis-vst',scope,issued:String(now),expires,agreement,min,max,binding}
+  const r={schema:'pulvislicense/3',key,id:randomBytes(16).toString('hex'),holder,type,product:'pulvis-vst',scope,issued:String(now),expires,agreement,min,max,binding}
   const body=payload(r)
   return Buffer.concat([body,Buffer.from(sign(null,body,privateKey).toString('hex')+'\n')])
 }

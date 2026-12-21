@@ -54,3 +54,5 @@ __pycache__/
 *.pfx
 *.p12
 *.jwk
+*.dpapi
+installation.id

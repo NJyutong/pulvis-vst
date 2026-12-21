@@ -71,4 +71,4 @@ The HTML geometry is the baseline. Retain the original six-branched snowflake, m
 
 ## Host capture
 
-See the [earlier run record](BACKEND-REVIEW.md) for native REAPER captures, verification coverage and open items.
+See [build and verification](BUILD-AND-TEST.md) for editor checks.

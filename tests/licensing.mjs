@@ -21,17 +21,24 @@ const dir=mkdtempSync(join(tmpdir(),'pulvis-license-'))
 try{
 const profile=join(dir,'active.pulvislicense')
 input.binding=run(['identity',profile])
-assert.match(input.binding,/^[0-9a-f]{32}\.[0-9a-f]{32}$/)
+assert.match(input.binding,/^[0-9a-f]{32}\.[0-9a-f]{32}\.[0-9a-f]{32}$/)
 assert.equal(run(['identity',profile]),input.binding)
 assert.notEqual(run(['identity',join(dir,'other','active.pulvislicense')]),input.binding)
 const installation=input.binding.slice(0,32)
-const renamed=run(['bind',installation,'example-renamed-workstation'])
+const renamed=run(['bind',installation,'example-renamed-workstation'])+input.binding.slice(65)
 assert.notEqual(renamed,input.binding)
 assert.equal(renamed.slice(0,32),installation)
 const status=(file,when=now,keys=ring,binding=input.binding)=>Number(run([keys,String(when),binding],file).split(' ')[0])
 const file=issue(input,privateKey,now)
 assert.equal(inspect(file,publicKey,'active').holder,input.holder)
 assert.equal(status(file),2)
+for(let i=0;i<98;i++){
+ const code=input.binding
+ const different=code.slice(0,i)+(code[i]==='0'?'1':'0')+code.slice(i+1)
+ assert.equal(status(file,now,ring,different),11)
+ assert.equal(status(file,now,ring,code.slice(0,i)+code.slice(i+1)),11)
+}
+assert.equal(status(file,now,ring,input.binding+'0'),11)
 assert.equal(status(file,now,ring,renamed),11)
 assert.equal(status(issue({...input,binding:renamed},privateKey,now),now,ring,renamed),2)
 assert.throws(()=>issue({...input,binding:''},privateKey,now))
@@ -48,7 +55,7 @@ function changed(field,value){
  const body=lines.join('\n')+'\n'
  return body+sign(null,Buffer.from(body),privateKey).toString('hex')+'\n'
 }
-for(const [field,value,expected] of [[0,'pulvislicense/3',10],[5,'other',6],[6,'studio:sample',6],[6,'artist:',6],[10,'1.1.0',6],[11,'0.9.9',6],[11,'1.x.0',6],[8,String(now+20),6],[9,'',3],[3,'',3],[2,'xyz',3],[12,'',11]])
+for(const [field,value,expected] of [[0,'pulvislicense/2',10],[5,'other',6],[6,'studio:sample',6],[6,'artist:',6],[10,'1.1.0',6],[11,'0.9.9',6],[11,'1.x.0',6],[8,String(now+20),6],[9,'',3],[3,'',3],[2,'xyz',3],[12,'',11]])
  assert.equal(status(changed(field,value)),expected,value)
 for(const type of ['project','studio','enterprise','oem']){
  const expires=['enterprise','oem'].includes(type)?String(now+100):''

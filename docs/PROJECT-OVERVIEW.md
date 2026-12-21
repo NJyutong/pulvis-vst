@@ -1,6 +1,6 @@
 # Project overview
 
-Version 1.0 includes three Windows x64 VST3 plugins and an unverified macOS VST3 and AUv2 port. See the [backend review](BACKEND-REVIEW.md) for verified host behavior and remaining checks.
+Pulvis provides three VST3 plugins on Windows x64 and macOS, with AUv2 versions on macOS. See [build and verification](BUILD-AND-TEST.md).
 
 ## Product identity
 

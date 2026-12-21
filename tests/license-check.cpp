@@ -6,8 +6,9 @@ int main(int argc,char** argv){
     if(argc==3&&std::string(argv[1])=="identity"){
         Manager m(argv[2],"");
         m.load();
-        if(m.binding.size()!=65||m.current.status!=Status::Personal)return 9;
-        std::cout<<m.binding;
+        auto code=m.activationCode();
+        if(code.size()!=98||m.current.status!=Status::Personal)return 9;
+        std::cout<<code;
         return 0;
     }
     if(argc==4&&std::string(argv[1])=="bind"){

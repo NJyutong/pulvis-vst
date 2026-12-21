@@ -1,18 +1,18 @@
-# Offline licensing · schema 2
+# Offline licensing · schema 3
 
 The manager is opened from Settings in each editor. UI actions read and verify the local file. No certificate belongs in DAW state, DSP, telemetry or a network service. The shared per-user file is Pulvis/active.pulvislicense under Windows Local AppData or macOS ~/Library/Application Support. No file means Personal Free. An explicit local declaration stores the single line emerging with LF. It never grants commercial rights. Eligibility, the 20,000 maximum on one platform and the 90-day transition are self-managed under §3. No social data are collected. Removal deletes only the cached file.
 
-All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
+The three plugins share one random local license ID per OS account, created when an editor first opens, including for free users. Commercial activation requires an exact match of this ID, a computer-name digest and a device digest derived from Windows MachineGuid or macOS platform UUID. The device identifier is read locally for commercial requests and checks. Nothing is uploaded automatically. A computer rename requires certificate reissue for the same grant without repurchase. Free use continues offline.
 
-installation.id beside the cached file holds 32 lowercase hex digits and survives certificate removal. Binding = ID + "." + lowercase hex of the first 16 bytes of SHA-512 over UTF-8 "pulvis-vst/installation/2\n" + ID + "\n" + computer name. Copying places it on the clipboard. Treat it as personal data since names can be guessed. Identical names and copied profiles can match. Losing the ID requires reissue. Schema 1 audit certificates require reissue too.
+installation.id beside the cached file holds 32 lowercase hex digits and survives certificate removal. Binding = ID + "." + H(computer name) + "." + H("device/3\n" + device identifier). H(value) is lowercase hex of the first 16 bytes of SHA-512 over UTF-8 "pulvis-vst/installation/2\n" + ID + "\n" + value. Copying places it on the clipboard. Treat it as personal data since names can be guessed. Cloned device identifiers and copied profiles can match. This provides offline matching, not global seat enforcement. Losing the ID requires reissue. Schema 1 and 2 audit certificates require reissue too.
 
 ## Wire format
 
 Exactly fourteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, at most 4096 bytes. Ed25519 signs the first thirteen lines including their final LF. No JSON normalization or prehash. Hex is lowercase. All identifiers except the serial use 1–64 ASCII letters, digits, dot, underscore or hyphen.
 
-1. Literal pulvislicense/2
+1. Literal pulvislicense/3
 2. Key ID
-3. 16 random bytes as 32 hex characters (license ID)
+3. 16 random bytes as 32 hex characters (certificate serial, separate from the local license ID)
 4. Holder display name, 1–160 UTF-8 bytes, no line breaks or control characters
 5. Type project, artist, studio, enterprise or oem
 6. Product pulvis-vst
@@ -22,13 +22,13 @@ Exactly fourteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, a
 10. Agreement reference
 11. Inclusive minimum version
 12. Inclusive maximum version
-13. Installation binding (65 ASCII characters)
+13. Installation binding (98 ASCII characters)
 14. Ed25519 signature as 128 hex characters
 
 Versions are three decimal components from 0 to 65535 without leading zeroes. Timestamps are canonical decimal values up to 253402300799. Signed tokens identify the scope, not the contents of a contract. The manager checks type, scope structure, product, version, times and signature. It cannot determine which composition, studio or commercial activity a DAW session represents. Confirm the displayed scope against the agreement. No audio fingerprinting occurs.
 
 ## Trust and tests
 
-Default builds have an empty trust list and reject all commercial certificates. Set the CMake cache string PULVIS_PUBLIC_KEYS to a semicolon-separated list of unique id=64lowercasehex public keys. Retain prior public keys across rotation for existing grants. Do not pass private material to CMake. Never accept a key from the certificate. Add a separate parser and signed domain for a new schema. The offline clock and client are user controlled. Local checks can be modified. The official issuer must protect its signing key and maintain records. Offline clients cannot detect revocation without updated trust data.
+The default public verification key is pulvis-01. An empty cache value selects this default. A nonempty override replaces the entire list. Set the CMake cache string PULVIS_PUBLIC_KEYS to a semicolon-separated list of unique id=64lowercasehex public keys. Retain prior public keys across rotation for existing grants. Do not pass private material to CMake. Never accept a key from the certificate. Add a separate parser and signed domain for a new schema. The offline clock and client are user controlled. Local checks can be modified. The official issuer must protect its signing key and maintain records. Offline clients cannot detect revocation without updated trust data.
 
 Build pulvis_license_test and run node tests/licensing.mjs with the executable path. Tests generate transient Ed25519 keys in memory and use a temporary profile. See [issuer instructions](../../tools/license-issuer/README.md).

@@ -1,6 +1,6 @@
 # Plugin and audio architecture
 
-Version 1.0 source contains Freeze FX, Grain Osc and Grain Sample. The [backend review](BACKEND-REVIEW.md) covers the current buses and lifecycle. The 0.6.2 REAPER report covers only the earlier Freeze FX and combined Grain Instrument builds.
+Version 1.0 source contains Freeze FX, Grain Osc and Grain Sample.
 
 ## Runtime shape
 

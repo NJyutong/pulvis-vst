@@ -1,6 +1,6 @@
 # Building and verifying Pulvis 1.0
 
-The [backend review](BACKEND-REVIEW.md) records measured Windows results. The audit workflows build the candidate and keep verification evidence. They do not publish installers. See [the audit record](licensing/AUDIT.md).
+The [Windows](../.github/workflows/windows.yml) and [macOS](../.github/workflows/macos.yml) workflows build and test the suite. Audit runs retain validation evidence and Csound sources. Published installers belong on the Releases page.
 
 ## Windows x64
 
@@ -75,4 +75,4 @@ Before public distribution, test the actual editors, MIDI and sample relinking, 
 
 ## Source tree
 
-Use the contents of this folder as the repository root, including `.github`, `.gitattributes` and `.gitignore`. Run `python3 tests/check-release.py --export` before building in a clean checkout. This checks links, licenses, metadata and source hygiene. Keep local scripts, packages, SDKs, recordings and test results outside this tree. Actions stores downloads and checksums as run artifacts. It has no release publishing step.
+Use the contents of this folder as the repository root, including `.github`, `.gitattributes` and `.gitignore`. Run `python3 tests/check-release.py --export` before building in a clean checkout. This checks links, licenses, metadata and source hygiene. Keep local scripts, packages, SDKs, recordings and test results outside this tree. Actions retains validation evidence as run artifacts. It has no release publishing step.
