@@ -4,7 +4,7 @@ PSAL only governs the material identified in [LICENSE](LICENSE). Each independen
 
 | Component | Terms and delivery |
 |---|---|
-| Pulvis Pro 59c8e52, selected CsModular UI and adapted core | [MIT notices](licenses/Pulvis-Pro-MIT.txt) for Zhang Shengwei and Gleb Rogozinski. Windows badge matches the MIT snapshot at CsModular Pulvis 876b4bb, © 2026 Zhang Shengwei. |
+| Pulvis Pro 59c8e52, selected CsModular UI and adapted core | [MIT notices](licenses/Pulvis-Pro-MIT.txt) for Zhang Shengwei and Gleb Rogozinski. Windows and macOS download badges match the MIT snapshot at CsModular Pulvis 876b4bb, © 2026 Zhang Shengwei. |
 | Steinberg VST3 SDK 3.8.1 and AU wrapper | MIT, Steinberg-MIT.txt in each plugin. No trademark grant. |
 | Apple AudioUnitSDK 1.3.0 | Apache-2.0, Apple-AudioUnitSDK-Apache-2.0.txt in each AU. |
 | Csound 7.0.0, deprecated opcode and mpadec | [LGPL-2.1-or-later](licenses/Csound-LGPL.txt). Each audit bundle includes CSOUND-NOTICES.txt, complete Csound-source.zip, and individually replaceable shared libraries. Internal licenses include PFFFT, MT19937, BSD string utilities, alphanumcmp, lfsr, yyjson and Windows dirent. |

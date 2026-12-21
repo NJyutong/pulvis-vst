@@ -24,7 +24,7 @@ All three default to stereo. A mono output averages the two channels. Freeze acc
 
 ## Downloads and installation
 
-<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-universal.svg" width="231" alt="macOS Universal · VST3 + AUv2"></a></p>
+<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-arm64.png" width="231" alt="macOS Apple Silicon · VST3 + AUv2"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-x64.png" width="231" alt="macOS Intel · VST3 + AUv2"></a></p>
 
 Both buttons open the official release list. Choose a published version and check its system requirements and license. The PSAL 1.0 candidate is still under review. The filenames below describe its packaging.
 

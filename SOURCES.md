@@ -35,6 +35,6 @@ Copyright © 2026 Zhang Shengwei. This candidate uses [PSAL-1.0](LICENSE). Prior
 
 The original MIT notice for the Pulvis Pro code and the selected CsModular UI attribution to Gleb Rogozinski are preserved in [Pulvis-Pro-MIT.txt](licenses/Pulvis-Pro-MIT.txt). The independent Steinberg and Csound notices remain in effect. REAPER and pluginval are external test tools and are not included in the plugin ZIP.
 
-The Windows x64 badge comes from the Pulvis CsModular edition. The editor previews are native Pulvis VST3 windows captured in the isolated REAPER test with generated audio. No third-party samples or DAW project files are included.
+The Windows x64 and both macOS download badges are original, unmodified files from the Pulvis CsModular edition (assets/downloads, 876b4bb). The editor previews are native Pulvis VST3 windows captured in the isolated REAPER test with generated audio. No third-party samples or DAW project files are included.
 
 For candidate builds use the matching Git revision and the source archive in each plugin. Older binary hashes in docs/BUILD-AND-TEST.md apply only to historical builds.

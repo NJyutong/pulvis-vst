@@ -24,7 +24,7 @@
 
 ## 下载与安装
 
-<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-universal.svg" width="231" alt="macOS Universal · VST3 + AUv2"></a></p>
+<p align="center"><a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/windows-x64.png" width="231" alt="Windows x64 · VST3"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-arm64.png" width="231" alt="macOS Apple Silicon · VST3 + AUv2"></a> <a href="https://github.com/NJyutong/pulvis-vst/releases"><img src="assets/macos-x64.png" width="231" alt="macOS Intel · VST3 + AUv2"></a></p>
 
 两个下载按钮均指向官方发布页。请按版本查看系统要求和随附许可。采用 PSAL 1.0 的候选版仍在审核中，下列文件名用于说明该版本的安装方式。
 

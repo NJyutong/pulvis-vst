@@ -32,7 +32,7 @@ for name in guides:
         check(name == token or token in guide, f"{name} missing {token}")
     check("njyutongz@gmail.com" in guide, name + ' contact')
     check("PSAL-1.0" in guide, name + " license")
-    check(guide.count("<img ") == 5 and "assets/macos-universal.svg" in guide and "pulvis-vst/releases" in guide, name + " images")
+    check(guide.count("<img ") == 6 and all("assets/" + badge + ".png" in guide for badge in ("windows-x64", "macos-arm64", "macos-x64")) and "pulvis-vst/releases" in guide, name + " images")
 for path in list(root.glob("*.md")) + list((root / "docs").glob("*.md")):
     doc = path.read_text(encoding="utf-8-sig")
     for a, b in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', doc):
