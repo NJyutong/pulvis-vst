@@ -18,7 +18,7 @@ Exactly fourteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, a
 6. Product pulvis-vst
 7. Scope as type followed by a colon and one identifier for the contracted project, artist, studio, enterprise grant or integration
 8. Issued at, positive UTC Unix seconds
-9. Expiration, exclusive UTC Unix seconds or an empty line for a perpetual grant. Only enterprise and oem may have a deadline.
+9. Expiration, exclusive UTC Unix seconds or an empty line for a perpetual grant. All types may carry a deadline under a separate fixed-term agreement. Do not shorten existing buyouts.
 10. Agreement reference
 11. Inclusive minimum version
 12. Inclusive maximum version
@@ -26,6 +26,12 @@ Exactly fourteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, a
 14. Ed25519 signature as 128 hex characters
 
 Versions are three decimal components from 0 to 65535 without leading zeroes. Timestamps are canonical decimal values up to 253402300799. Signed tokens identify the scope, not the contents of a contract. The manager checks type, scope structure, product, version, times and signature. It cannot determine which composition, studio or commercial activity a DAW session represents. Confirm the displayed scope against the agreement. No audio fingerprinting occurs.
+
+## Offline status updates
+
+Import a .pulvisstatus file using the same Import button on either platform. It contains six LF-terminated UTF-8 lines. The first five are pulvis-status/1, the original key ID, certificate serial, a positive decimal revision (1–12 digits, no leading zero) and either revoke or restore. The sixth is the lowercase hex Ed25519 signature over the first five lines including LF. Use the same key as the certificate. Apply decisions only as permitted by the agreement.
+
+The manager keeps verified updates under Pulvis/status/<serial> across restarts and certificate removal. The highest accepted revision wins. Restore never extends the original expiration. Reopen License Manager in other plugin instances to refresh. Deliver the latest update to each affected computer. An offline client cannot learn about an undelivered decision, and local state can be removed or rolled back by an administrator. This mechanism neither stops audio nor contacts a server.
 
 ## Trust and tests
 

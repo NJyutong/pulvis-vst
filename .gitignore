@@ -48,6 +48,7 @@ Thumbs.db
 __pycache__/
 *.pyc
 *.pulvislicense
+*.pulvisstatus
 *.pem
 *.p8
 *.key

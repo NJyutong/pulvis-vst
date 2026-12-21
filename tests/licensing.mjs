@@ -55,16 +55,24 @@ function changed(field,value){
  const body=lines.join('\n')+'\n'
  return body+sign(null,Buffer.from(body),privateKey).toString('hex')+'\n'
 }
-for(const [field,value,expected] of [[0,'pulvislicense/2',10],[5,'other',6],[6,'studio:sample',6],[6,'artist:',6],[10,'1.1.0',6],[11,'0.9.9',6],[11,'1.x.0',6],[8,String(now+20),6],[9,'',3],[3,'',3],[2,'xyz',3],[12,'',11]])
+for(const [field,value,expected] of [[0,'pulvislicense/2',10],[5,'other',6],[6,'studio:sample',6],[6,'artist:',6],[10,'1.1.0',6],[11,'0.9.9',6],[11,'1.x.0',6],[8,String(now+20),2],[9,'',3],[3,'',3],[2,'xyz',3],[12,'',11]])
  assert.equal(status(changed(field,value)),expected,value)
-for(const type of ['project','studio','enterprise','oem']){
- const expires=['enterprise','oem'].includes(type)?String(now+100):''
+for(const type of ['artist','project','studio','enterprise','oem']){
+ const expires=String(now+100)
  const data=issue({...input,type,scope:type+':scope',expires},privateKey,now)
  assert.equal(status(data),2)
  if(expires)assert.equal(status(data,now+100),8)
 }
  const path=join(dir,'valid.pulvislicense')
  writeFileSync(path,file)
+ const serial=inspect(file,publicKey,'active').id
+ for(const [name,id,revision,action] of [['stop',serial,1,'revoke'],['again',serial,2,'restore'],['other','0'.repeat(32),1,'revoke']]){
+   const body=['pulvis-status/1','active',id,String(revision),action,''].join('\n')
+   const record=body+sign(null,Buffer.from(body),privateKey).toString('hex')+'\n'
+   writeFileSync(join(dir,name+'.pulvisstatus'),record)
+   if(name==='stop')writeFileSync(join(dir,'bad.pulvisstatus'),record.replace('revoke','restore'))
+ }
+ run(['updates',ring,profile,path])
  writeFileSync(join(dir,'broken.pulvislicense'),'broken')
  run([ring,join(dir,'active.pulvislicense'),path])
  const cli=fileURLToPath(new URL('../tools/license-issuer/issuer.mjs',import.meta.url))
@@ -85,4 +93,4 @@ for(const type of ['project','studio','enterprise','oem']){
  run([ring,join(dir,'active.pulvislicense'),issued])
  assert.equal(run(['identity',profile]),input.binding)
 }finally{rmSync(dir,{recursive:true,force:true})}
-console.log('PASS offline Ed25519, scope, version, expiry, rotation, free IDs, rename, rebind, issuer CLI, import, persistence, rejection and removal')
+console.log('PASS revoke, restore, replay rejection, offline Ed25519, scope, version, expiry, rotation, free IDs, rename, rebind, issuer CLI, import, persistence, rejection and removal')

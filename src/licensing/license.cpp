@@ -74,6 +74,41 @@ std::string bindComputer(View installation,View computer){
     }
     return result;
 }
+Status checkDecision(View data,View keys,Decision& out){
+    std::array<View,6> fields;
+    auto rest=data;
+    for(auto& f:fields){
+        auto pos=rest.find('\n');
+        if(pos==View::npos)return Status::Damaged;
+        f=rest.substr(0,pos);
+        rest.remove_prefix(pos+1);
+    }
+    auto [schema,key,id,revision,action,signature]=fields;
+    std::array<uint8_t,16> serial;
+    std::array<uint8_t,64> sig;
+    std::array<uint8_t,32> pub;
+    int64_t n=0;
+    if(!rest.empty()||schema!="pulvis-status/1"||!token(key)||!hex(id,serial)||
+       !number(revision,n)||n<1||(action!="revoke"&&action!="restore")||!hex(signature,sig))
+        return Status::Damaged;
+    bool found=false;
+    while(!keys.empty()){
+        auto end=keys.find(';');
+        auto pair=keys.substr(0,end);
+        auto sep=pair.find('=');
+        if(sep!=View::npos&&pair.substr(0,sep)==key){
+            if(found||!hex(pair.substr(sep+1),pub))return Status::UnknownKey;
+            found=true;
+        }
+        if(end==View::npos)break;
+        keys.remove_prefix(end+1);
+    }
+    if(!found)return Status::UnknownKey;
+    if(crypto_ed25519_check(sig.data(),pub.data(),reinterpret_cast<const uint8_t*>(data.data()),
+        data.size()-signature.size()-1)!=0)return Status::BadSignature;
+    out={std::string(id),std::string(key),n,action=="revoke"};
+    return Status::Valid;
+}
 Certificate verify(View file,View keys,int64_t now,View binding){
     auto error=[](Status status){Certificate result;result.status=status;return result;};
     if(file.empty()||file.size()>4096||file.back()!='\n')return error(Status::Damaged);
@@ -117,10 +152,9 @@ Certificate verify(View file,View keys,int64_t now,View binding){
     auto split=scope.find(':');
     if(product!="pulvis-vst"||min<0||running<min||running>max||split==View::npos||
        scope.substr(0,split)!=type||!token(scope.substr(split+1))||
-       (type!="project"&&type!="artist"&&type!="studio"&&type!="enterprise"&&type!="oem")||
-       (stop&&(type=="artist"||type=="studio"||type=="project")))return error(Status::Scope);
+       (type!="project"&&type!="artist"&&type!="studio"&&type!="enterprise"&&type!="oem"))return error(Status::Scope);
     if(start>now)return error(Status::Future);
     if(stop&&now>=stop)return error(Status::Expired);
-    return {Status::Valid,std::string(id),std::string(holder),std::string(type),std::string(scope),std::string(agreement),stop};
+    return {Status::Valid,std::string(id),std::string(holder),std::string(type),std::string(scope),std::string(agreement),stop,std::string(key)};
 }
 }

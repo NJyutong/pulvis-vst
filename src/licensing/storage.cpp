@@ -117,6 +117,22 @@ void save(const fs::path& dest,const std::string& data,bool first=false){
 #endif
 }
 }
+namespace {
+// Immutable, numbered records survive removal or re-import of the original grant.
+Status latest(const fs::path& dir,std::string_view keys,const std::string& id,const std::string& key,Decision& result){
+    if(!fs::exists(dir))return Status::Valid;
+    for(auto& item:fs::directory_iterator(dir)){
+        if(item.path().extension()!=".pulvisstatus")continue;
+        Decision record;
+        auto code=checkDecision(read(item.path()),keys,record);
+        if(code!=Status::Valid)return code;
+        if(record.id!=id||record.key!=key||item.path().stem()!=std::to_string(record.revision))
+            return Status::Damaged;
+        if(record.revision>result.revision)result=record;
+    }
+    return result.revoked?Status::Revoked:Status::Valid;
+}
+}
 fs::path Manager::file()const{return testFile.empty()?location():testFile;}
 std::string_view Manager::keys()const{return testFile.empty()?std::string_view(trustedKeys):std::string_view(keyring);}
 void Manager::initialize(){
@@ -143,17 +159,40 @@ void Manager::load(){
         if(!fs::exists(path))return;
         auto bytes=read(path);
         if(bytes=="emerging\n")current.status=Status::Emerging;
-        else current=verify(bytes,keys(),std::time(nullptr),activationCode());
+        else {
+            current=verify(bytes,keys(),std::time(nullptr),activationCode());
+            if(current.status==Status::Valid){
+                Decision state;
+                current.status=latest(path.parent_path()/"status"/current.id,keys(),current.id,current.signingKey,state);
+            }
+        }
     }catch(...){current.status=Status::Storage;}
 }
 void Manager::importFile(const fs::path& path){
     if(path.empty())return;
     try{
+        if(path.extension()==".pulvisstatus"){
+            auto bytes=read(path);
+            Decision update,old;
+            auto checked=checkDecision(bytes,keys(),update);
+            if(checked!=Status::Valid){message=checked;return;}
+            auto dir=file().parent_path()/"status"/update.id;
+            auto previous=latest(dir,keys(),update.id,update.key,old);
+            if(previous!=Status::Valid&&previous!=Status::Revoked){message=previous;return;}
+            if(update.revision<=old.revision){message=Status::Stale;return;}
+            auto dest=dir/(std::to_string(update.revision)+".pulvisstatus");
+            save(dest,bytes,true);
+            if(read(dest)!=bytes){message=Status::Storage;return;}
+            load();message=Status::Updated;return;
+        }
         if(path.extension()!=".pulvislicense"){message=Status::Damaged;return;}
         auto data=read(path);
         initialize();
         auto parsed=verify(data,keys(),std::time(nullptr),activationCode());
         if(parsed.status!=Status::Valid){message=parsed.status;return;}
+        Decision state;
+        auto allowed=latest(file().parent_path()/"status"/parsed.id,keys(),parsed.id,parsed.signingKey,state);
+        if(allowed!=Status::Valid){message=allowed;return;}
         save(file(),data);current=parsed;message=Status::Valid;
     }catch(...){message=Status::Storage;}
 }
@@ -185,7 +224,7 @@ fs::path pickCertificate(int language){
     wchar_t file[32768]{};
     OPENFILENAMEW dialog{sizeof(dialog)};
     dialog.hwndOwner=GetActiveWindow();
-    dialog.lpstrFilter=L"Pulvis\0*.pulvislicense\0\0";
+    dialog.lpstrFilter=L"Pulvis\0*.pulvislicense;*.pulvisstatus\0\0";
     dialog.lpstrTitle=language==1?L"导入授权证书":language==2?L"Импорт лицензии":L"Import license";
     dialog.lpstrFile=file;dialog.nMaxFile=32768;
     dialog.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR|OFN_DONTADDTORECENT;

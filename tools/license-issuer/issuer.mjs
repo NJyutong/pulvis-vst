@@ -21,7 +21,7 @@ function payload(r){
   check(r.holder.length&&Buffer.byteLength(r.holder)<=160&&r.holder===r.holder.trim()&&
     Buffer.from(r.holder).toString()===r.holder&&!/[\p{Cc}\u2028-\u202e\u2066-\u2069\ufeff]/u.test(r.holder),'Invalid display name')
   check(types.includes(r.type)&&r.scope.startsWith(r.type+':')&&token(r.scope.slice(r.type.length+1)),'Invalid scope')
-  check(epoch(r.issued)&&(!r.expires||(['enterprise','oem'].includes(r.type)&&epoch(r.expires)&&+r.expires>+r.issued)),'Invalid validity period')
+  check(epoch(r.issued)&&(!r.expires||(epoch(r.expires)&&+r.expires>+r.issued)),'Invalid validity period')
   check(version(r.min)<=version(r.max),'Inverted version range')
   return Buffer.from(names.map(k=>r[k]).join('\n')+'\n')
 }

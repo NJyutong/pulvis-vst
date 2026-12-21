@@ -44,6 +44,9 @@ struct LicenseSheet {
             case S::UnknownKey:return tr(L"Unknown signing key",L"未知签发公钥",L"Неизвестный ключ");
             case S::Scope:return tr(L"Product, scope or version mismatch",L"产品、范围或版本不符",L"Не совпадают продукт, права или версия");
             case S::Future:return tr(L"Not yet valid",L"尚未生效",L"Ещё не действует");
+            case S::Revoked:return tr(L"Revoked",L"已吊销",L"Отозвана");
+            case S::Stale:return tr(L"Older or duplicate update",L"已拒绝旧版或重复状态",L"Устаревшее обновление");
+            case S::Updated:return tr(L"Status update saved",L"已保存授权状态更新",L"Статус обновлён");
             case S::Expired:return tr(L"Expired",L"已过期",L"Срок истёк");
             case S::BadSignature:return tr(L"Invalid signature",L"签名无效",L"Подпись недействительна");
             case S::Storage:return tr(L"Local file error",L"本地文件读写失败",L"Ошибка доступа к файлу");
@@ -53,7 +56,9 @@ struct LicenseSheet {
             }
         };
         auto type=cert.type=="project"?tr(L"Commercial Project",L"单项目商业许可",L"Коммерческий проект"):
+            cert.type=="artist"&&cert.expires?tr(L"Commercial Artist",L"音乐人商业许可",L"Музыкант"):
             cert.type=="artist"?tr(L"Commercial Artist · Lifetime",L"音乐人永久商业许可",L"Музыкант · бессрочно"):
+            cert.type=="studio"&&cert.expires?tr(L"Commercial Studio",L"工作室商业许可",L"Студия"):
             cert.type=="studio"?tr(L"Commercial Studio · Lifetime",L"工作室永久商业许可",L"Студия · бессрочно"):
             cert.type=="enterprise"?tr(L"Enterprise",L"企业许可",L"Корпоративная"):
             cert.type=="oem"?tr(L"OEM / Integration",L"OEM / 集成",L"OEM / Интеграция"):
