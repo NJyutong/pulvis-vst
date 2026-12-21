@@ -43,12 +43,21 @@ xml = ET.fromstring(read("installer/macos/Distribution.xml"))
 check(xml.find("./volume-check/allowed-os-versions/os-version").get("min") == "12.0", "Mac minimum")
 build = read(".github/workflows/macos.yml")
 check("scripts/" not in build and "actions/upload-artifact@" in build, "Actions packaging must be self-contained")
+windows = read(".github/workflows/windows.yml")
+check("scripts/" not in windows and "actions/upload-artifact@" in windows,
+      "Windows Actions packaging must be self-contained")
+for token in ("cmake --build build --config Release", "Pulvis-VST3-1.0-windows-x64.exe",
+              "Pulvis-VST3-1.0-windows-x64-gpl.zip", "pulvis_instrument_stress.exe --regression",
+              "pulvis_instrument_stress.exe --matrix"):
+    check(token in windows, f"Windows Actions workflow missing {token}")
 tests = read("tests/verify-macos.sh")
 targets = read("platform/macos/targets.cmake")
 for source in ("src/freeze_view.cpp", "src/instrument.cpp", "src/instrument_engine.cpp", "src/fixed_read.cpp"):
     check(source in targets and source in read("CMakeLists.txt"), f"Missing shared source {source}")
 check("tests/mac-editor.mm" in targets and "macos-editor-test.txt" in build and
       '"$editor" "$vst"' in tests and '"$editor" "$type" "$subtype"' in tests, "Mac editor checks missing")
+check('"${public_sdk_SOURCE_DIR}/source/vst/hosting/module_mac.mm" PROPERTIES' in targets and
+      'COMPILE_FLAGS "-fobjc-arc"' in targets, "Mac SDK host source must be compiled with ARC")
 check("native_canvas.mm" in targets and "editor.mm" in targets, "Mac renderer missing")
 mac_editor = read("platform/macos/editor.mm")
 check('#include "grain_view.inc"' in read("src/instrument.cpp"), "Shared instrument editor missing")

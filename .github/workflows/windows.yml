@@ -2,8 +2,8 @@ name: Build Windows VST3
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
-    tags: ['v*', '1.*']
+    branches: [audit/csound-macos]
+
 permissions:
   contents: read
 jobs:
@@ -35,14 +35,20 @@ jobs:
           New-Item deps -ItemType Directory | Out-Null
           git clone --depth 1 --branch v3.8.1_build_84 --recurse-submodules --shallow-submodules https://github.com/steinbergmedia/vst3sdk.git deps/vst3sdk
           if ((git -C deps/vst3sdk rev-parse HEAD) -ne '3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96') { throw 'SDK revision mismatch' }
-          curl.exe -fL --retry 3 -o deps/csound.zip https://github.com/csound/csound/releases/download/7.0.0/csound-windows-7.0.0.zip
-          Confirm-Hash deps/csound.zip EC90BD6E4D4374158C442712763AB7E43C260C8C610869B7C6C0E5AEEDC4F3B0
-          Expand-Archive -LiteralPath deps/csound.zip -DestinationPath deps
-          $cs = Join-Path $PWD 'deps/csound'
-          Install-Dependency "$PWD/deps/csound-windows-7.0.0/Csound7-windows_x86_64-7.0.0-7619.exe" $cs
-          Confirm-Hash "$cs/bin/csound7_64.dll" 83128E2D1A1D42D4B0643553DAEE5709E2BA55145B9F522E8609660FAEFE96E4
-          Confirm-Hash "$cs/plugins64/deprecated.dll" 8D2B728A06EE58BBF087EA3363CD2F8888F49C2B3DA3C6EE081534D214C439BF
-          if (!(Test-Path "$cs/include/csound/csdl.h")) { throw 'Missing Csound headers' }
+          $tools = "$PWD/tools/csound"
+          $runtime = New-Item deps/runtime -ItemType Directory
+          Push-Location $runtime
+          git clone --depth 1 --branch 7.0.0 --no-checkout https://github.com/csound/csound.git upstream
+          if ((git -C upstream rev-parse HEAD) -ne 'c58f4de6b8056b9356f31615b395b3bfd9bd0775') { throw 'Csound revision mismatch' }
+          git -C upstream -c core.autocrlf=true archive --format=tar HEAD -o ../csound.tar
+          git -c core.autocrlf=true clone --depth 1 --branch 1.26 https://github.com/tronkko/dirent.git dirent
+          if ((git -C dirent rev-parse HEAD) -ne '31db6474b5231c180bd4618c8c90e43af50c86d0') { throw 'dirent revision mismatch' }
+          curl.exe -fsSL --retry 3 https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip -o flex.zip
+          Copy-Item "$tools/rebuild.ps1.in" rebuild.ps1
+          Copy-Item "$tools/notices.mjs","$tools/SOURCE-README.txt" .
+          & ./rebuild.ps1
+          node "$tools/prepare.mjs"
+          Pop-Location
           curl.exe -fL --retry 3 -o deps/inno.exe https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
           Confirm-Hash deps/inno.exe 8A5A6711C3766A6E5FB74F280BA0E3551E719CE94538D901FDBD1F8F9920B3F0
           Install-Dependency "$PWD/deps/inno.exe" (Join-Path $PWD 'deps/inno')
@@ -50,7 +56,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 "-DCSOUND_ROOT=$PWD/deps/csound"
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DPULVIS_REBUILT_CSOUND=ON "-DCSOUND_ROOT=$PWD/deps/runtime/sdk"
           cmake --build build --config Release --target PulvisFreezeFX PulvisGrainOsc PulvisGrainSample validator pulvis_instrument_stress --parallel 3
           $plugins = Join-Path $PWD 'build/VST3/Release'
           node tests/phrase.mjs build/fixture.wav
@@ -59,6 +65,12 @@ jobs:
           New-Item payload -ItemType Directory | Out-Null
           foreach ($name in 'Pulvis Freeze FX','Pulvis Grain Osc','Pulvis Grain Sample') {
             Copy-Item -LiteralPath "$plugins/$name.vst3" -Destination payload -Recurse -Force
+            $manifest = Get-Content deps/runtime/sdk/delivery.json -Raw | ConvertFrom-Json -AsHashtable
+            foreach ($key in $manifest.Keys) {
+              $rel = $key.Replace('bin/','csound/').Replace('plugins64/','csound/opcodes/')
+              if (!$rel.Contains('/')) { $rel = "licenses/$rel" }
+              if ((Get-FileHash -LiteralPath "payload/$name.vst3/Contents/Resources/$rel").Hash -ne $manifest[$key]) { throw "Delivery mismatch: $rel" }
+            }
             & ./build/bin/Release/validator.exe "$PWD/payload/$name.vst3"
           }
       - name: Package the verified Windows payload
@@ -77,13 +89,13 @@ jobs:
             if (!$file.Length) { throw "Empty package $_" }
             "$((Get-FileHash $file.FullName).Hash)  $_"
           } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
-      - name: Save verified Windows packages
+      - name: Save Windows audit evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: Pulvis-1.0-windows-x64
+          name: windows-checks
           path: |
-            dist/Pulvis-VST3-1.0-windows-x64.exe
-            dist/Pulvis-VST3-1.0-windows-x64-gpl.zip
+            deps/runtime/sdk/delivery.json
+            deps/runtime/sdk/Csound-source.zip
             dist/SHA256SUMS.txt
           compression-level: 0
           if-no-files-found: error

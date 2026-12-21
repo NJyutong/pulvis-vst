@@ -57,7 +57,17 @@ if(APPLE)
   include(platform/macos/targets.cmake)
   return()
 endif()
+option(PULVIS_REBUILT_CSOUND "Require the matched Windows Csound source delivery" OFF)
 function(pulvis_resources target resources csd dest)
+  set(csound_delivery)
+  if(PULVIS_REBUILT_CSOUND)
+    foreach(file IN ITEMS CSOUND-NOTICES.txt Csound-source.zip)
+      list(APPEND csound_delivery COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CSOUND_ROOT}/${file}" "${resources}/licenses/${file}")
+    endforeach()
+    list(PREPEND csound_delivery COMMAND ${CMAKE_COMMAND}
+      "-DROOT=${CSOUND_ROOT}" -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/csound/verify.cmake")
+  endif()
   add_custom_target(${target}
     COMMAND ${CMAKE_COMMAND} -E make_directory "${resources}/csound/opcodes" "${resources}/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${csd}" "${resources}/${dest}"
@@ -68,6 +78,7 @@ function(pulvis_resources target resources csd dest)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/licenses/Pulvis-Pro-MIT.txt" "${resources}/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${resources}/licenses/Pulvis-GPL-3.0.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/SOURCES.md" "${resources}/licenses"
+    ${csound_delivery}
     # Older builds generated a project-wide MIT notice in this directory.
     COMMAND ${CMAKE_COMMAND} -E rm -f "${resources}/licenses/Pulvis-MIT.txt"
     VERBATIM)

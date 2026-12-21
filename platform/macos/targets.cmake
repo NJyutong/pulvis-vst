@@ -14,7 +14,7 @@ endif()
 file(GLOB apple_sources CONFIGURE_DEPENDS "${AUDIOUNIT_ROOT}/src/AudioUnitSDK/*.cpp")
 add_library(PulvisAudioUnitSDK STATIC ${apple_sources})
 target_include_directories(PulvisAudioUnitSDK PUBLIC "${AUDIOUNIT_ROOT}/include")
-target_compile_features(PulvisAudioUnitSDK PUBLIC cxx_std_17)
+target_compile_features(PulvisAudioUnitSDK PUBLIC cxx_std_20)
 set_target_properties(PulvisAudioUnitSDK PROPERTIES CXX_VISIBILITY_PRESET hidden)
 
 function(pulvis_mac target product variant type subtype)
@@ -39,6 +39,9 @@ function(pulvis_mac target product variant type subtype)
 
   set(au "${target}AU")
   add_library(${au} MODULE "${wrapper}/aucocoaview.mm" "${wrapper}/auwrapper.mm" "${wrapper}/NSDataIBStream.mm")
+  # AUUtility.h exposes std::span and concepts to the Objective-C++ wrapper.
+  set_target_properties(${au} PROPERTIES OBJCXX_STANDARD 20 OBJCXX_STANDARD_REQUIRED YES
+    XCODE_ATTRIBUTE_CLANG_CXX_LANGUAGE_STANDARD "c++20")
   target_compile_definitions(${au} PRIVATE SMTG_AUWRAPPER_USES_AUSDK CA_USE_AUDIO_PLUGIN_ONLY=0
     SMTG_AUCocoaUIBase_CLASS_NAME=${target}CocoaUI)
   target_compile_options(${au} PRIVATE -fno-objc-arc)
@@ -72,6 +75,10 @@ pulvis_mac(PulvisGrainSample "Pulvis Grain Sample" PULVIS_GRAIN_SAMPLE_PLUGIN au
 add_executable(pulvis_mac_editor_test EXCLUDE_FROM_ALL tests/mac-editor.mm
   "${public_sdk_SOURCE_DIR}/source/vst/hosting/module_mac.mm"
   "${public_sdk_SOURCE_DIR}/source/vst/hosting/plugprovider.cpp")
+# Match Steinberg's validator target: module_mac.mm has an ARC compile-time guard.
+set_source_files_properties(
+  "${public_sdk_SOURCE_DIR}/source/vst/hosting/module_mac.mm" PROPERTIES
+  COMPILE_FLAGS "-fobjc-arc")
 target_compile_options(pulvis_mac_editor_test PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
 target_link_libraries(pulvis_mac_editor_test PRIVATE sdk_hosting "-framework Cocoa" "-framework CoreFoundation"
   "-framework AudioToolbox" "-framework AudioUnit")

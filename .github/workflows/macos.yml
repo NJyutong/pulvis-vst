@@ -1,9 +1,9 @@
-name: Build macOS VST3 and AU
+name: Audit rebuilt Csound on macOS
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
-    tags: ['v*', '1.*']
+    branches: [audit/csound-macos]
+
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
           work=$(mktemp -d "$root/build/macos.XXXXXXXX")
           sdk="$root/deps/vst3sdk"
           apple="$root/deps/AudioUnitSDK"
-          zip="$root/deps/csound-macos-7.0.0.zip"
+          audit="$root/build/csound-audit"
           if [[ ! -d "$sdk" ]]; then
               git clone --depth 1 --branch v3.8.1_build_84 --recurse-submodules --shallow-submodules \
                   https://github.com/steinbergmedia/vst3sdk.git "$sdk"
@@ -37,17 +37,15 @@ jobs:
           fi
           [[ $(git -C "$sdk" rev-parse HEAD) == 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96 ]]
           [[ $(git -C "$apple" rev-parse HEAD) == e789bc83ddc07cbf80e7bfaf84f1ade975287400 ]]
-          if [[ ! -f "$zip" ]]; then
-              curl -fL --retry 3 -o "$work/csound.zip" https://github.com/csound/csound/releases/download/7.0.0/csound-macos-7.0.0.zip
-              cp "$work/csound.zip" "$zip"
-          fi
-          printf '%s  %s\n' a3fc98b7b5e4bf40de10a904977991ea20f97686e7207c0105e6e91a0f0fce67 "$zip" | shasum -a 256 -c -
-          ditto -x -k "$zip" "$work/upstream"
-          pkgutil --expand-full "$work/upstream/CsoundLib64-7.0.0-universal.pkg" "$work/csound"
-          cs="$work/csound/Payload/Applications/Csound/CsoundLib64.framework/Versions/7.0"
-          test -f "$cs/Headers/csound.h"
-          test -f "$cs/Resources/Opcodes64/libdeprecated.dylib"
-
+          brew install bison flex
+          mkdir "$audit"
+          git clone --depth 1 --branch 7.0.0 --no-checkout https://github.com/csound/csound.git "$work/upstream"
+          [[ $(git -C "$work/upstream" rev-parse HEAD) == c58f4de6b8056b9356f31615b395b3bfd9bd0775 ]]
+          git -C "$work/upstream" -c core.autocrlf=false archive --format=tar HEAD > "$audit/csound.tar"
+          cp tools/csound/{rebuild-macos.sh,notices-mac.mjs} "$audit/"
+          cp .github/workflows/macos.yml "$audit/packaging.yml"
+          bash "$audit/rebuild-macos.sh"
+          cs="$audit/runtime"
           build="$work/xcode"
           cmake -S . -B "$build" -G Xcode -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
               '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DSMTG_BUILD_UNIVERSAL_BINARY=ON \
@@ -81,6 +79,7 @@ jobs:
               cp LICENSE "$res/licenses/Pulvis-GPL-3.0.txt"
               cp licenses/Csound-LGPL.txt licenses/Pulvis-Pro-MIT.txt SOURCES.md "$res/licenses/"
               cp "$sdk/LICENSE.txt" "$res/licenses/Steinberg-MIT.txt"
+              cp "$audit/CSOUND-NOTICES.txt" "$audit/Csound-source.zip" "$res/licenses/"
               cp "$cs/CsoundLib64" "$lib"
               cp "$cs/Resources/Opcodes64/libdeprecated.dylib" "$opcode"
               chmod u+w "$lib" "$opcode"
@@ -135,28 +134,41 @@ jobs:
           echo "Built dist/$pkg"
       - name: Install on the disposable runner
         run: |
-          cd dist
+          cd dist || exit 1
           shasum -a 256 -c Pulvis-1.0-macos-universal.pkg.sha256
           sudo /usr/sbin/installer -pkg Pulvis-1.0-macos-universal.pkg -target /
       - name: Verify installed VST3 and AU plugins
         run: |
           set -o pipefail
+          set -eu
           bash tests/verify-macos.sh 2>&1 | tee macos-validation.log
-      - name: Save validated installer
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: Pulvis-1.0-macos-universal
-          path: |
-            dist/Pulvis-1.0-macos-universal.pkg
-            dist/Pulvis-1.0-macos-universal.pkg.sha256
-          if-no-files-found: error
-          compression-level: 0
+          plugins=/Library/Audio/Plug-Ins
+          for name in 'Pulvis Freeze FX' 'Pulvis Grain Osc' 'Pulvis Grain Sample'; do
+            vst="$plugins/VST3/$name.vst3"
+            au="$plugins/Components/$name.component"
+            for bundle in "$vst" "$au" "$au/Contents/Resources/plugin.vst3"; do
+              (cd "$bundle/Contents/Resources/licenses" && shasum -a 256 -c "$GITHUB_WORKSPACE/build/csound-audit/evidence/delivery.sha256")
+            done
+            copy="$RUNNER_TEMP/$name.vst3"
+            ditto "$vst" "$copy"
+            lib="$copy/Contents/Frameworks/libcsound.dylib"
+            opcode="$copy/Contents/Resources/csound/opcodes/libdeprecated.dylib"
+            cp build/csound-audit/runtime/CsoundLib64 "$lib"
+            cp build/csound-audit/runtime/Resources/Opcodes64/libdeprecated.dylib "$opcode"
+            install_name_tool -id @rpath/replacement.dylib "$lib"
+            for item in "$lib" "$opcode" "$copy"; do codesign --force --sign - "$item"; done
+            codesign --verify --strict --deep "$copy"
+            "$(cat build/macos-validator.txt)" "$copy"
+          done
       - name: Save logs
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: macos-checks
           path: |
+            build/csound-audit/evidence/
+            build/csound-audit/Csound-source.zip
+            build/csound-audit/CSOUND-NOTICES.txt
             macos-build.log
             macos-validation.log
             build/auval-*.log

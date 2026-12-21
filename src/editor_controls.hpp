@@ -87,8 +87,9 @@ inline void about(Canvas& dc,const Type& type,Theme theme,const wchar_t* name,in
     text(dc,Face::wordmark,286,182,L"pulvis",textHi);
     text(dc,type.normal,244,222,(std::wstring(name)+L" · 1.0").c_str(),textMid);
     text(dc,type.help,244,246,localized(language,L"Granular engine ported from Pulvis Pro",L"颗粒引擎移植自 Pulvis Pro",L"Гранулярный движок из Pulvis Pro"),textLo);
-    text(dc,type.help,244,267,L"Csound · Steinberg VST3 SDK · SOURCES.md",textLo);
+    text(dc,type.help,244,267,L"Csound © contributors · licenses/Csound-LGPL.txt",textLo);
     text(dc,type.help,244,288,L"© 2026 Zhang Shengwei · GPL-3.0",textMid);
+    text(dc,type.help,244,311,L"Steinberg VST3 SDK · SOURCES.md",textLo);
     button(dc,type,492,306,72,28,localized(language,L"Close",L"关闭",L"Закрыть"),textHi,raised,raisedLine);
 }
 inline void drawSheet(Canvas& dc,const Type& type,const Settings& options,int overlay,Theme theme,const wchar_t* name) {

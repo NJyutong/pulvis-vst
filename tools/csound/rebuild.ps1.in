@@ -1,0 +1,20 @@
+$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+function Confirm-InputHash($path,$expected){
+ if((Get-FileHash -LiteralPath $path).Hash -ne $expected){throw "Unexpected file: $path"}
+}
+Confirm-InputHash csound.tar 4985363D8A4AD762E5AC9482DA8DC1D9857920CEE66705A0E7296049FD4E5EAB
+Confirm-InputHash dirent/include/dirent.h 17FC5DBEC16F6CCEA8C9A90FB5EE1C4A86B19347903FC3ED119922DB4EADF05A
+Confirm-InputHash flex.zip 8D324B62BE33604B2C45AD1DD34AB93D722534448F55A16CA7292DE32B6AC135
+if((Test-Path source) -or (Test-Path build) -or (Test-Path flex)){throw 'Use a fresh extraction directory.'}
+Expand-Archive flex.zip flex
+New-Item -ItemType Directory source | Out-Null
+tar.exe -xf csound.tar -C source --exclude 'platform/wasm-wasi/browser/tests/*'
+if($LASTEXITCODE){throw 'Extraction failed'}
+$cm = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -find 'Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe' | Select-Object -First 1
+$env:Path="$PWD/flex;"+$env:Path
+& $cm -S source -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON -DUSE_LIBSNDFILE=OFF -DUSE_LIBSAMPLERATE=OFF -DUSE_GETTEXT=OFF -DUSE_CURL=OFF -DUSE_WASMTIME=OFF -DUSE_AVX2=OFF -DBUILD_UTILITIES=OFF -DUSE_GIT_COMMIT=OFF "-DDIRENT_H=$PWD/dirent/include/dirent.h" "-DCMAKE_C_FLAGS=/I$PWD/dirent/include" "-DCMAKE_CXX_FLAGS=/I$PWD/dirent/include" "-DFLEX_EXECUTABLE=$PWD/flex/win_flex.exe" "-DBISON_EXECUTABLE=$PWD/flex/win_bison.exe"
+if($LASTEXITCODE){throw 'Configuration failed'}
+& $cm --build build --target csound64 deprecated --config Release --parallel 10
+if($LASTEXITCODE){throw 'Build failed'}
+

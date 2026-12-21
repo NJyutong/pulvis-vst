@@ -1,0 +1,6 @@
+* text=auto eol=lf
+vendor/pulvis/*.txt -text
+LICENSE -text
+licenses/*.txt -text
+*.png binary
+*.gif binary

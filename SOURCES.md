@@ -19,6 +19,8 @@ The plugins use Steinberg VST 3 SDK 3.8.1 build 84 under the SDK's MIT license. 
 
 ## Csound runtime
 
+Windows builds with `PULVIS_REBUILT_CSOUND=ON` use a separate Csound 7.0.0 build from commit `c58f4de6b8056b9356f31615b395b3bfd9bd0775`. For those builds the following upstream Windows binary description does not apply. Each plugin carries `Contents/Resources/licenses/Csound-source.zip` (source, build instructions and scripts) and `CSOUND-NOTICES.txt`. The external libsndfile codec stack and libsamplerate are disabled. The in-tree mpadec decoder remains under LGPL-2.1-or-later. See [runtime delivery](tools/csound/README.md). Csound, its opcode module and their individual components retain their own licenses. Users may modify the work for their own use, reverse engineer it to debug those modifications, and substitute interface-compatible libraries.
+
 Each bundle includes the unmodified Csound 7.0.0 Windows x64 runtime DLL and the required `deprecated.dll` opcode module. The Csound library is LGPL-2.1-or-later. Its license is shipped in each bundle under `Contents/Resources/licenses/Csound-LGPL.txt`. The runtime is dynamically loaded from the VST3 bundle and is not statically linked. [Csound 7.0.0 source](https://github.com/csound/csound/tree/7.0.0) · [binary release](https://github.com/csound/csound/releases/tag/7.0.0)
 
 ## macOS and Audio Units
