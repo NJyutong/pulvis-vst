@@ -5,14 +5,20 @@
 namespace pulvis::panel {
 struct LicenseSheet {
     licensing::Manager manager;
-    bool confirming=false;
+    bool confirming=false,copied=false;
     using S=licensing::Status;
-    void open(){confirming=false;manager.load();}
+    LicenseSheet(){manager.initialize();}
+    void open(){confirming=copied=false;manager.load();}
     void click(int x,int y,int language,int& overlay){
         if(x<114||x>=686||y<54||y>=426||(x>635&&y<99)){overlay=1;return;}
         bool remove=confirming;
-        confirming=false;
+        confirming=copied=false;
         try{
+            if(x>=545&&x<668&&y>=105&&y<130&&!manager.binding.empty()){
+                copied=licensing::copyBinding(manager.binding);
+                if(!copied)manager.message=S::Storage;
+                return;
+            }
             if(y>=366&&y<400&&x>=134&&x<666){
                 switch((x-134)/133){
                     case 0:manager.importFile(licensing::pickCertificate(language));break;
@@ -41,6 +47,7 @@ struct LicenseSheet {
             case S::BadSignature:return tr(L"Invalid signature",L"签名无效",L"Подпись недействительна");
             case S::Storage:return tr(L"Local file error",L"本地文件读写失败",L"Ошибка доступа к файлу");
             case S::Schema:return tr(L"Unsupported format",L"不支持的证书版本",L"Формат не поддерживается");
+            case S::Binding:return tr(L"Computer changed · rebind required",L"电脑名或安装 ID 已变，请重新绑定",L"Требуется повторная привязка");
             default:return tr(L"Damaged certificate",L"证书损坏",L"Файл повреждён");
             }
         };
@@ -56,15 +63,19 @@ struct LicenseSheet {
         text(dc,Face::bold13,134,81,tr(L"License Manager",L"授权管理",L"Управление лицензиями"),textHi);
         text(dc,Face::regular16,658,81,L"×",textMid,TA_CENTER);
         fill(dc,134,102,532,1,line);
-        int y=124;
+        text(dc,font.help,134,117,tr(L"Local license ID",L"本机授权 ID",L"Локальный ID"),textLo);
+        fitText(dc,font.help,310,117,230,licensing::wide(manager.binding.substr(0,32)),textHi);
+        button(dc,font,545,105,121,24,copied?tr(L"Copied",L"已复制",L"Скопировано"):
+            tr(L"Copy binding",L"复制绑定码",L"Код привязки"),textHi,theme.deep,theme.accent);
+        int y=142;
         auto row=[&](const wchar_t* label,std::wstring value){
             text(dc,font.help,134,y,label,textLo);
             fitText(dc,font.normal,310,y,350,value.empty()?L"—":value,textHi);
-            y+=26;
+            y+=23;
         };
         row(tr(L"License",L"授权类型",L"Лицензия"),type);
         row(tr(L"Holder",L"持有人",L"Владелец"),licensing::wide(cert.holder));
-        row(tr(L"License ID",L"授权编号",L"Номер"),licensing::wide(cert.id));
+        row(tr(L"Certificate ID",L"商业证书编号",L"Номер сертификата"),licensing::wide(cert.id));
         row(tr(L"Status",L"状态",L"Статус"),status(state));
         row(tr(L"Commercial rights",L"商业权限",L"Коммерческие права"),state==S::Valid?
             tr(L"Within agreement only",L"仅限协议约定范围",L"В пределах договора"):tr(L"None",L"无",L"Нет"));
@@ -82,7 +93,7 @@ struct LicenseSheet {
         }
         row(tr(L"Expires",L"有效期至",L"Срок действия"),cert.expires?date:
             state==S::Valid||state==S::Personal?tr(L"Perpetual",L"永久",L"Бессрочно"):L"—");
-        if(manager.message!=S::Personal)
+        if(manager.message!=S::Personal&&manager.message!=S::Valid)
             text(dc,font.help,134,305,status(manager.message),theme.soft);
         if(state==S::Personal)
             button(dc,font,134,316,532,33,tr(L"I meet §3 criteria · Declare Emerging Creator",L"我符合第 3 条条件，申报新兴创作者资格",L"Подтверждаю соответствие разделу 3 · Начинающий автор"),textHi,theme.deep,theme.accent);

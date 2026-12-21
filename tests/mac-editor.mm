@@ -71,6 +71,9 @@ void exercise(IEditController& controller,const std::string& product,NSString* p
     click(panel,770,20);
     [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
     snapshot(panel,prefix,index);
+    click(panel,610,65);
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+    snapshot(panel,prefix,index+1);
     expect(editor->removed()==kResultTrue && !panel.superview,"detach");
     [window close];
 }
@@ -113,6 +116,9 @@ int runAU(const char* type,const char* subtype,const char* prefix) {
         click(panel,770,20);
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
         snapshot(panel,path,1);
+        click(panel,610,65);
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+        snapshot(panel,path,2);
         [wrapper removeFromSuperview];
         [window close];
     }

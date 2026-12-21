@@ -146,6 +146,7 @@ jobs:
           set -o pipefail
           set -eu
           bash tests/verify-macos.sh 2>&1 | tee macos-validation.log
+          node tests/verify-delivery.mjs /Library/Audio/Plug-Ins/VST3
           plugins=/Library/Audio/Plug-Ins
           for name in 'Pulvis Freeze FX' 'Pulvis Grain Osc' 'Pulvis Grain Sample'; do
             vst="$plugins/VST3/$name.vst3"

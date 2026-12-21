@@ -15,3 +15,5 @@
 **可以用 Claude 审查代码吗？** 未获明确书面许可时，第 8 条禁止将覆盖的源码交给 Claude 处理。这是许可限制，无法技术封锁公开仓库。其他模型仍受其余条款约束。
 
 **数字证书会影响声音吗？** 授权管理器不改变音质或实时处理。证书仅记录授权，不能扩大合同范围。测试构建尚未配置正式公钥。
+
+All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.

@@ -74,6 +74,7 @@ jobs:
             }
             & ./build/bin/Release/validator.exe "$PWD/payload/$name.vst3"
           }
+          node tests/verify-delivery.mjs payload
       - name: Package the verified Windows payload
         run: |
           $ErrorActionPreference = 'Stop'

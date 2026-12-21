@@ -90,3 +90,9 @@ Csound source / Csound 源码 / Исходный код Csound
 Contents/Resources/licenses/Csound-source.zip
 Pulvis source / 项目源码 / Исходный код Pulvis
 https://github.com/NJyutong/pulvis-vst
+
+All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
+
+首次打开任一插件界面时，系统会自动为所有用户（包括个人免费用户）随机生成本机许可证 ID。同一系统账户下的三个插件共用该 ID。绑定码由该 ID 和根据 ID 与电脑名计算出的摘要组成。插件不读取硬件序列号，也不会自动上传信息。更改电脑名后，商业用户可申请补发原授权范围内的证书，无需重复购买。免费用户仍可离线使用。
+
+При первом открытии окна любого из трёх плагинов для каждого пользователя, в том числе при бесплатном личном использовании, автоматически создаётся случайный локальный идентификатор лицензии. Он общий для всех трёх плагинов в пределах одной учётной записи ОС. Код привязки включает этот идентификатор и хеш, вычисленный по идентификатору и имени компьютера. Плагины не считывают серийные номера оборудования и ничего не отправляют автоматически. После переименования компьютера можно запросить новый сертификат на прежних условиях без повторной покупки. Бесплатное использование по-прежнему доступно без подключения к интернету.

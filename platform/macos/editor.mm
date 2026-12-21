@@ -237,6 +237,11 @@ std::wstring chooseMacWave(int language) {
     return [picker runModal]==NSModalResponseOK?wideString(picker.URL.path):std::wstring{};
 }
 namespace licensing {
+bool copyBinding(const std::string& value) {
+    auto board=[NSPasteboard generalPasteboard];
+    [board clearContents];
+    return [board setString:[NSString stringWithUTF8String:value.c_str()] forType:NSPasteboardTypeString];
+}
 std::filesystem::path pickCertificate(int language) {
     NSOpenPanel* picker=[NSOpenPanel openPanel];
     picker.title=stringFromWide(panel::localized(language,L"Import license",L"导入授权证书",L"Импорт лицензии"));

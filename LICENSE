@@ -50,6 +50,8 @@ Rights in Pulvis, Pulvis VST, 微粒, logos and official artwork remain with the
 
 The rightsholder documents commercial grants through agreements, records and signed certificates verifiable offline. Certificates do not expand agreements. No compulsory network connection or hardware binding applies. Without express consent the software must not upload projects, music or audio, scan other applications, collect unnecessary hardware identifiers or social platform data automatically, or use creative content to train AI.
 
+All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
+
 ## 11. Warranty and liability
 
 Back up projects and audio. Software is provided as is. Error-free operation, compatibility with every DAW, OS or device and continued support for older environments are not guaranteed. To the extent permitted by law, express and implied warranties and developer liability for losses arising from use or inability to use the software are excluded. Mandatory consumer rights and liabilities that cannot lawfully be excluded remain intact.

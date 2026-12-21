@@ -1,12 +1,16 @@
-# Offline licensing · schema 1
+# Offline licensing · schema 2
 
 The manager is opened from Settings in each editor. UI actions read and verify the local file. No certificate belongs in DAW state, DSP, telemetry or a network service. The shared per-user file is Pulvis/active.pulvislicense under Windows Local AppData or macOS ~/Library/Application Support. No file means Personal Free. An explicit local declaration stores the single line emerging with LF. It never grants commercial rights. Eligibility, the 20,000 maximum on one platform and the 90-day transition are self-managed under §3. No social data are collected. Removal deletes only the cached file.
 
+All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
+
+installation.id beside the cached file holds 32 lowercase hex digits and survives certificate removal. Binding = ID + "." + lowercase hex of the first 16 bytes of SHA-512 over UTF-8 "pulvis-vst/installation/2\n" + ID + "\n" + computer name. Copying places it on the clipboard. Treat it as personal data since names can be guessed. Identical names and copied profiles can match. Losing the ID requires reissue. Schema 1 audit certificates require reissue too.
+
 ## Wire format
 
-Exactly thirteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, at most 4096 bytes. Ed25519 signs the first twelve lines including their final LF. No JSON normalization or prehash. Hex is lowercase. All identifiers except the serial use 1–64 ASCII letters, digits, dot, underscore or hyphen.
+Exactly fourteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, at most 4096 bytes. Ed25519 signs the first thirteen lines including their final LF. No JSON normalization or prehash. Hex is lowercase. All identifiers except the serial use 1–64 ASCII letters, digits, dot, underscore or hyphen.
 
-1. Literal pulvislicense/1
+1. Literal pulvislicense/2
 2. Key ID
 3. 16 random bytes as 32 hex characters (license ID)
 4. Holder display name, 1–160 UTF-8 bytes, no line breaks or control characters
@@ -18,7 +22,8 @@ Exactly thirteen UTF-8 lines terminated with LF, no BOM, no CR or extra bytes, a
 10. Agreement reference
 11. Inclusive minimum version
 12. Inclusive maximum version
-13. Ed25519 signature as 128 hex characters
+13. Installation binding (65 ASCII characters)
+14. Ed25519 signature as 128 hex characters
 
 Versions are three decimal components from 0 to 65535 without leading zeroes. Timestamps are canonical decimal values up to 253402300799. Signed tokens identify the scope, not the contents of a contract. The manager checks type, scope structure, product, version, times and signature. It cannot determine which composition, studio or commercial activity a DAW session represents. Confirm the displayed scope against the agreement. No audio fingerprinting occurs.
 

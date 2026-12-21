@@ -3,12 +3,24 @@
 #include <iterator>
 int main(int argc,char** argv){
     using namespace pulvis::licensing;
-    if(argc==4){
+    if(argc==3&&std::string(argv[1])=="identity"){
+        Manager m(argv[2],"");
+        m.load();
+        if(m.binding.size()!=65||m.current.status!=Status::Personal)return 9;
+        std::cout<<m.binding;
+        return 0;
+    }
+    if(argc==4&&std::string(argv[1])=="bind"){
+        std::cout<<bindComputer(argv[2],argv[3]);
+        return 0;
+    }
+    if(argc==4&&std::string(argv[3]).find(".pulvislicense")!=std::string::npos){
         Manager m(argv[2],argv[1]);
         m.load();
         if(m.current.status!=Status::Personal)return 3;
+        auto binding=m.binding;
         m.declareEmerging();
-        if(m.current.status!=Status::Emerging)return 4;
+        if(m.current.status!=Status::Emerging||binding!=m.binding)return 4;
         m.importFile(argv[3]);
         if(m.current.status!=Status::Valid)return 5;
         auto saved=m.current.id;
@@ -17,11 +29,11 @@ int main(int argc,char** argv){
         m.load();
         if(m.current.id!=saved||m.current.status!=Status::Valid)return 7;
         m.remove();
-        return m.current.status==Status::Personal?0:8;
+        return m.current.status==Status::Personal&&binding==m.binding?0:8;
     }
-    if(argc!=3)return 2;
+    if(argc!=4)return 2;
     std::string file(std::istreambuf_iterator<char>(std::cin),{});
-    auto cert=verify(file,argv[1],std::stoll(argv[2]));
+    auto cert=verify(file,argv[1],std::stoll(argv[2]),argv[3]);
     std::cout<<int(cert.status)<<" "<<cert.type<<" "<<cert.id<<" "<<cert.expires<<"\n";
     return 0;
 }

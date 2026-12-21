@@ -14,7 +14,7 @@ if(MSVC)
   set(SMTG_USE_STATIC_CRT ON CACHE BOOL "Use the same runtime for the VST SDK" FORCE)
 endif()
 set(SDK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/deps/vst3sdk" CACHE PATH "VST 3 SDK root with submodules")
-set(CSOUND_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/deps/csound/{app}" CACHE PATH "Native Csound 7 root")
+set(CSOUND_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/deps/runtime/sdk" CACHE PATH "Rebuilt Csound 7 root")
 set(GRAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/vendor/pulvis/GrainCore.txt" CACHE FILEPATH "Pulvis shared DSP")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${GRAIN_FILE}" src/Freeze.csd.in src/Grain.csd.in vendor/pulvis/GrainOsc.txt vendor/pulvis/GrainSample.txt)
 file(READ "${GRAIN_FILE}" GRAIN_CORE)
@@ -72,6 +72,8 @@ set_target_properties(pulvis_license PROPERTIES C_VISIBILITY_PRESET hidden CXX_V
 if(MSVC)
   target_compile_options(pulvis_license PRIVATE /utf-8)
   target_link_libraries(pulvis_license PUBLIC comdlg32 shell32)
+elseif(APPLE)
+  target_link_libraries(pulvis_license PUBLIC "-framework SystemConfiguration" "-framework CoreFoundation")
 endif()
 add_executable(pulvis_license_test EXCLUDE_FROM_ALL tests/license-check.cpp)
 target_link_libraries(pulvis_license_test PRIVATE pulvis_license)
@@ -108,8 +110,8 @@ function(pulvis_resources target resources csd dest)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/docs/licensing/LICENSE.ru.md" "${resources}/licenses/LICENSE.ru.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/SOURCES.md" "${resources}/licenses"
     ${csound_delivery}
-    # Older builds generated a project-wide MIT notice in this directory.
-    COMMAND ${CMAKE_COMMAND} -E rm -f "${resources}/licenses/Pulvis-MIT.txt"
+    # Remove stale first-party labels in reused build outputs only.
+    COMMAND ${CMAKE_COMMAND} -E rm -f "${resources}/licenses/Pulvis-MIT.txt" "${resources}/licenses/Pulvis-GPL-3.0.txt"
     VERBATIM)
 endfunction()
 smtg_add_vst3plugin(PulvisFreezeFX PACKAGE_NAME "Pulvis Freeze FX" src/plugin.cpp src/engine.cpp src/freeze_view.cpp)

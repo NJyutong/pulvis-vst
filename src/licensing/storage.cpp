@@ -4,11 +4,16 @@
 #include <ctime>
 #include <cstdlib>
 #include <stdexcept>
+#include <random>
+#include <cstring>
 #ifdef _WIN32
 #include <windows.h>
 #include <commdlg.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#else
+#include <unistd.h>
+#include <SystemConfiguration/SystemConfiguration.h>
 #endif
 namespace pulvis::licensing {
 namespace fs=std::filesystem;
@@ -35,14 +40,53 @@ std::string read(const fs::path& path){
     bytes.resize(in.gcount());
     return bytes;
 }
-void save(const fs::path& dest,const std::string& data){
+std::string computerName(){
+#ifdef _WIN32
+    wchar_t name[512]{};
+    DWORD size=512;
+    if(!GetComputerNameExW(ComputerNamePhysicalDnsHostname,name,&size))return {};
+    char utf8[2048]{};
+    int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,name,size,utf8,sizeof(utf8),nullptr,nullptr);
+    return std::string(utf8,n);
+#else
+    auto name=SCDynamicStoreCopyComputerName(nullptr,nullptr);
+    char utf8[4096]{};
+    if(!name)return gethostname(utf8,sizeof(utf8)-1)==0?utf8:"";
+    bool ok=CFStringGetCString(name,utf8,sizeof(utf8),kCFStringEncodingUTF8);
+    CFRelease(name);
+    return ok?utf8:"";
+#endif
+}
+std::string randomId(){
+    std::random_device random;
+    std::uniform_int_distribution<int> nibble(0,15);
+    std::string id;
+    for(int i=0;i<32;++i)id+="0123456789abcdef"[nibble(random)];
+    return id;
+}
+void save(const fs::path& dest,const std::string& data,bool first=false){
     fs::create_directories(dest.parent_path());
-    auto tmp=dest;tmp+=".tmp";
-    if(fs::is_symlink(tmp))throw std::runtime_error("link");
+    auto tmp=dest;tmp+="."+randomId()+".tmp";
+    struct Cleanup{
+        fs::path path;
+        ~Cleanup(){std::error_code ec;fs::remove(path,ec);}
+    } cleanup{tmp};
     std::ofstream out(tmp,std::ios::binary|std::ios::trunc);
     out.write(data.data(),data.size());
     out.close();
     if(!out)throw std::runtime_error("write");
+    if(first){
+        // Publish a complete ID once, even when multiple editors open together.
+#ifdef _WIN32
+        if(!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)&&!fs::exists(dest))
+            throw std::runtime_error("create ID");
+#else
+        std::error_code ec;
+        fs::create_hard_link(tmp,dest,ec);
+        if(ec&&!fs::exists(dest))throw std::runtime_error("create ID");
+#endif
+        return;
+    }
 #ifdef _WIN32
     if(!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))
         throw std::runtime_error("replace");
@@ -53,14 +97,24 @@ void save(const fs::path& dest,const std::string& data){
 }
 fs::path Manager::file()const{return testFile.empty()?location():testFile;}
 std::string_view Manager::keys()const{return testFile.empty()?std::string_view(trustedKeys):std::string_view(keyring);}
+void Manager::initialize(){
+    binding.clear();
+    try{
+        auto id=file().parent_path()/"installation.id";
+        if(!fs::exists(id))save(id,randomId(),true);
+        binding=bindComputer(read(id),computerName());
+        if(binding.empty())message=Status::Storage;
+    }catch(...){message=Status::Storage;}
+}
 void Manager::load(){
     current={};message=Status::Personal;
+    initialize();
     try{
         auto path=file();
         if(!fs::exists(path))return;
         auto bytes=read(path);
         if(bytes=="emerging\n")current.status=Status::Emerging;
-        else current=verify(bytes,keys(),std::time(nullptr));
+        else current=verify(bytes,keys(),std::time(nullptr),binding);
     }catch(...){current.status=Status::Storage;}
 }
 void Manager::importFile(const fs::path& path){
@@ -68,7 +122,8 @@ void Manager::importFile(const fs::path& path){
     try{
         if(path.extension()!=".pulvislicense"){message=Status::Damaged;return;}
         auto data=read(path);
-        auto parsed=verify(data,keys(),std::time(nullptr));
+        initialize();
+        auto parsed=verify(data,keys(),std::time(nullptr),binding);
         if(parsed.status!=Status::Valid){message=parsed.status;return;}
         save(file(),data);current=parsed;message=Status::Valid;
     }catch(...){message=Status::Storage;}
@@ -81,6 +136,22 @@ void Manager::remove(){
     try{fs::remove(file());load();}catch(...){message=Status::Storage;}
 }
 #ifdef _WIN32
+bool copyBinding(const std::string& value){
+    auto text=wide(value);
+    auto bytes=(text.size()+1)*sizeof(wchar_t);
+    HGLOBAL memory=GlobalAlloc(GMEM_MOVEABLE,bytes);
+    if(!memory)return false;
+    auto ptr=GlobalLock(memory);
+    if(!ptr){GlobalFree(memory);return false;}
+    std::memcpy(ptr,text.c_str(),bytes);GlobalUnlock(memory);
+    bool ok=false;
+    if(OpenClipboard(GetActiveWindow())){
+        ok=EmptyClipboard()&&SetClipboardData(CF_UNICODETEXT,memory);
+        CloseClipboard();
+    }
+    if(!ok)GlobalFree(memory);
+    return ok;
+}
 fs::path pickCertificate(int language){
     wchar_t file[32768]{};
     OPENFILENAMEW dialog{sizeof(dialog)};

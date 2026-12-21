@@ -2,6 +2,12 @@
 
 The user guides are available in [English](../README.md), [简体中文](../README.zh-CN.md) and [Русский](../README.ru.md).
 
+## Licensing
+
+- [Audit and outstanding questions](licensing/AUDIT.md)
+- [Certificate format and trust configuration](licensing/LICENSE_FORMAT.md)
+- [Offline issuer](../tools/license-issuer/README.md)
+
 ## Development
 
 - [Build, verification and distribution](BUILD-AND-TEST.md) covers Windows and macOS dependencies, host checks, signing and installer packaging.

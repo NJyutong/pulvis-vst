@@ -11,3 +11,5 @@ Rightsholder [legal name, contact, authority] and licensee [legal name, contact,
 
 Rightsholder [signature, capacity, date]  
 Licensee [signature, capacity, date]
+
+All users, including Personal Free users, get a random local license ID when a plugin editor first opens. The three plugins share it per OS account. The binding code combines this ID with a digest derived from the ID and computer name. No hardware serial is read. Nothing is sent automatically. After renaming the computer, request a replacement commercial certificate for the same grant without repurchasing it. Free use continues offline.
