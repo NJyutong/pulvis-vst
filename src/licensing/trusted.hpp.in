@@ -1,0 +1,4 @@
+#pragma once
+namespace pulvis::licensing {
+inline constexpr char trustedKeys[]="@PULVIS_PUBLIC_KEYS@";
+}

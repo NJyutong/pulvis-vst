@@ -61,6 +61,7 @@ class FreezeView final : public EditorView {
     bool releasePending{},scrubbing{};
     Spectrum spectrum;
     OutputMeter meter;
+    LicenseSheet licenseSheet;
     int mouseX{-100},mouseY{-100},footerLeft{510};
     Values last{defaults()};
     std::wstring help;
@@ -281,7 +282,7 @@ class FreezeView final : public EditorView {
             roundBox(dc,300,112,200,30,6,panel::panel,raisedLine);
             text(dc,type.small,400,127,tr(L"Bypassed — audio passes through",L"已旁路 — 音频直通",L"Обход включён, сигнал проходит без обработки"),textMid,TA_CENTER);
         }
-        drawSheet(dc,type,options,ctl->overlay,freezeTheme,tr(L"Freeze FX",L"冻结效果",L"Заморозка"));
+        drawSheet(dc,type,options,ctl->overlay,licenseSheet,freezeTheme,tr(L"Freeze FX",L"冻结效果",L"Заморозка"));
         canvas.end();
     }
     int parameterAt(int x,int y) const {
@@ -336,6 +337,7 @@ class FreezeView final : public EditorView {
             ctl->overlay=0;
             break;
         case Settings::Close: ctl->overlay=0; break;
+        case Settings::License: licenseSheet.open(); ctl->overlay=3; break;
         case Settings::About: ctl->overlay=2; break;
         case Settings::None: break;
         }
@@ -344,6 +346,7 @@ class FreezeView final : public EditorView {
         if(!ctl->overlay) canvas.motion.press(x,y);
         if(active>=0) finish();
         if(ctl->overlay==1) { help.clear(); settingsClick(x,y); return; }
+        if(ctl->overlay==3) { licenseSheet.click(x,y,ctl->language,ctl->overlay); redraw(); return; }
         if(ctl->overlay==2) { ctl->overlay=0; return; }
         if(meter.hit(x,y)) { meter.reset(); return; }
         if(inside(x,y,672,8,44,24)) { ctl->language=(ctl->language+1)%3; return; }

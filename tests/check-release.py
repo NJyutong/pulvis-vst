@@ -14,20 +14,24 @@ def check(condition, message):
     if not condition:
         raise SystemExit(message)
 
-check("GNU GENERAL PUBLIC LICENSE" in read("LICENSE") and "Version 3, 29 June 2007" in read("LICENSE"), "Check license")
-license_digest = hashlib.sha256((root / "LICENSE").read_bytes()).hexdigest()
+check('PSAL-1.0' in read('LICENSE') and 'De-Claude' in read('LICENSE'), 'Check PSAL')
+for lang in ['zh-CN','ru']:
+    translation = read(f'docs/licensing/LICENSE.{lang}.md')
+    check('De-Claude' in translation and translation.count('## ') == 12, 'Check translation')
+license_digest = hashlib.sha256((root / 'licenses/Historical-GPL-3.0.txt').read_bytes()).hexdigest()
 check(license_digest == "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
-      "GPL text differs from the CsModular edition")
+      "Historical GPL text differs from the CsModular edition")
 core_digest = hashlib.sha256((root / "vendor/pulvis/GrainCore.txt").read_bytes()).hexdigest()
 check(core_digest in read("SOURCES.md"), "Refresh the GrainCore digest in SOURCES.md")
 guides = ["README.md", "README.zh-CN.md", "README.ru.md"]
 for name in guides:
     guide = read(name)
     for token in guides + ["Pulvis-VST3-1.0-windows-x64.exe", "Pulvis-1.0-macos-universal.pkg",
-                           "Pulvis-VST3-1.0-windows-x64-gpl.zip", "LICENSE", "SOURCES.md", "AUv2",
+                           "Pulvis-VST3-1.0-windows-x64-psal.zip", "LICENSE", "SOURCES.md", "AUv2",
                            "SHA256SUMS.txt", ".github/workflows/macos.yml"]:
         check(name == token or token in guide, f"{name} missing {token}")
-    check("GPL-3.0-only" in guide, name + " license")
+    check("njyutongz@gmail.com" in guide, name + ' contact')
+    check("PSAL-1.0" in guide, name + " license")
     check(guide.count("<img ") == 4, name + " images")
 for path in list(root.glob("*.md")) + list((root / "docs").glob("*.md")):
     doc = path.read_text(encoding="utf-8-sig")
@@ -47,7 +51,7 @@ windows = read(".github/workflows/windows.yml")
 check("scripts/" not in windows and "actions/upload-artifact@" in windows,
       "Windows Actions packaging must be self-contained")
 for token in ("cmake --build build --config Release", "Pulvis-VST3-1.0-windows-x64.exe",
-              "Pulvis-VST3-1.0-windows-x64-gpl.zip", "pulvis_instrument_stress.exe --regression",
+              "Pulvis-VST3-1.0-windows-x64-psal.zip", "pulvis_instrument_stress.exe --regression",
               "pulvis_instrument_stress.exe --matrix"):
     check(token in windows, f"Windows Actions workflow missing {token}")
 tests = read("tests/verify-macos.sh")

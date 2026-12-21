@@ -1,4 +1,6 @@
 #include "editor_view.hpp"
+#include "licensing/license.hpp"
+#include "runtime_library.hpp"
 #include <cstring>
 #import <AppKit/AppKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -233,5 +235,19 @@ std::wstring chooseMacWave(int language) {
     picker.allowsMultipleSelection=NO;
     picker.allowedContentTypes=@[UTTypeWAV];
     return [picker runModal]==NSModalResponseOK?wideString(picker.URL.path):std::wstring{};
+}
+namespace licensing {
+std::filesystem::path pickCertificate(int language) {
+    NSOpenPanel* picker=[NSOpenPanel openPanel];
+    picker.title=stringFromWide(panel::localized(language,L"Import license",L"导入授权证书",L"Импорт лицензии"));
+    picker.canChooseDirectories=NO;
+    picker.allowsMultipleSelection=NO;
+    return [picker runModal]==NSModalResponseOK ? std::filesystem::path(picker.URL.fileSystemRepresentation) : std::filesystem::path{};
+}
+void openTerms(int language) {
+    auto file=runtime::resources()/"licenses"/(language==1?"LICENSE.zh-CN.txt":language==2?"LICENSE.ru.txt":"Pulvis-PSAL-1.0.txt");
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:[NSString stringWithUTF8String:file.c_str()]]];
+}
+void contact(){[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:[NSString stringWithUTF8String:contactURL]]];}
 }
 }

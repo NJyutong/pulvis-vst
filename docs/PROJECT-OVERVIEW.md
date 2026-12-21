@@ -31,7 +31,7 @@ The Windows editor is 800 × 480 at its default size, maintains a 5:3 ratio and 
 - Windows uses native Win32 editors drawn with Direct2D and DirectWrite embedded in VST3 views.
 - Sound modules: MIT-licensed Pulvis Pro modules with the VST-specific core adapter.
 - REAPER 7.86 x64 testing uses a private QA profile and Dummy Audio.
-- [GPLv3](../LICENSE) covers the VST distribution. [Sources and notices](../SOURCES.md) records the third-party terms.
+- [PSAL-1.0](../LICENSE) is the candidate license. Earlier GPL grants remain valid. [Sources and notices](../SOURCES.md) records the third-party terms.
 
 ## Directory map
 

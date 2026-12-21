@@ -1,5 +1,6 @@
 #pragma once
 #include "panel.hpp"
+#include "licensing/sheet.hpp"
 #include <cerrno>
 
 namespace pulvis::panel {
@@ -19,7 +20,7 @@ inline const wchar_t* const* scaleLabels(int language) {
     return language==2 ? scaleRu : language==1 ? scaleZh : scaleNames;
 }
 struct Settings {
-    enum Choice { View, Sync, Cpu, Scale, Root, Language, Reset, About, Close, None };
+    enum Choice { View, Sync, Cpu, Scale, Root, Language, Reset, About, License, Close, None };
     struct Group {
         Choice choice;
         int x,y,columns,count;
@@ -48,6 +49,7 @@ struct Settings {
         dc->FillRoundedRectangle({{295,47,777,342},11,11},dc.ink(black,.65f));
         roundBox(dc,296,44,480,294,10,RGB(32,33,37),raisedLine);
         text(dc,Face::bold13,312,66,localized(language,L"Settings",L"设置",L"Настройки"),textHi);
+        button(dc,type,544,52,182,26,localized(language,L"License Manager",L"授权管理",L"Лицензии"),textHi,theme.deep,theme.accent);
         text(dc,Face::regular16,758,65,L"×",textMid,TA_CENTER);
         for (const auto& g:groups) {
             text(dc,type.small,g.x,g.y-12,g.name,textLo);
@@ -73,6 +75,7 @@ struct Settings {
                 }
             }
         }
+        if(x>=544 && x<726 && y>=52 && y<78) return License;
         if (y>=304 && y<332) {
             if (x>=312 && x<528) return Reset;
             if (x>=544 && x<760) return About;
@@ -88,11 +91,11 @@ inline void about(Canvas& dc,const Type& type,Theme theme,const wchar_t* name,in
     text(dc,type.normal,244,222,(std::wstring(name)+L" · 1.0").c_str(),textMid);
     text(dc,type.help,244,246,localized(language,L"Granular engine ported from Pulvis Pro",L"颗粒引擎移植自 Pulvis Pro",L"Гранулярный движок из Pulvis Pro"),textLo);
     text(dc,type.help,244,267,L"Csound © contributors · licenses/Csound-LGPL.txt",textLo);
-    text(dc,type.help,244,288,L"© 2026 Zhang Shengwei · GPL-3.0",textMid);
+    text(dc,type.help,244,288,L"© 2026 Zhang Shengwei · PSAL-1.0",textMid);
     text(dc,type.help,244,311,L"Steinberg VST3 SDK · SOURCES.md",textLo);
     button(dc,type,492,306,72,28,localized(language,L"Close",L"关闭",L"Закрыть"),textHi,raised,raisedLine);
 }
-inline void drawSheet(Canvas& dc,const Type& type,const Settings& options,int overlay,Theme theme,const wchar_t* name) {
+inline void drawSheet(Canvas& dc,const Type& type,const Settings& options,int overlay,const LicenseSheet& licenseSheet,Theme theme,const wchar_t* name) {
     auto& motion=dc.motion;
     if (overlay) motion.sheet=overlay;
     const float alpha=motion.approach(Motion::Overlay,overlay?1.f:0.f,160);
@@ -102,7 +105,8 @@ inline void drawSheet(Canvas& dc,const Type& type,const Settings& options,int ov
         dc.pushOffset(-7*(1-alpha));
         options.draw(dc,type,theme);
         dc.popOffset();
-    } else about(dc,type,theme,name,options.language);
+    } else if(motion.sheet==3) licenseSheet.draw(dc,type,theme,options.language);
+    else about(dc,type,theme,name,options.language);
     if (layer) dc.endSheet();
 }
 

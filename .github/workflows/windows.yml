@@ -57,7 +57,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DPULVIS_REBUILT_CSOUND=ON "-DCSOUND_ROOT=$PWD/deps/runtime/sdk"
-          cmake --build build --config Release --target PulvisFreezeFX PulvisGrainOsc PulvisGrainSample validator pulvis_instrument_stress --parallel 3
+          cmake --build build --config Release --target PulvisFreezeFX PulvisGrainOsc PulvisGrainSample validator pulvis_instrument_stress pulvis_license_test --parallel 3
+          node tests/licensing.mjs ./build/Release/pulvis_license_test.exe
           $plugins = Join-Path $PWD 'build/VST3/Release'
           node tests/phrase.mjs build/fixture.wav
           & ./build/validation/Release/pulvis_instrument_stress.exe --regression $plugins "$PWD/build/fixture.wav"
@@ -81,7 +82,7 @@ jobs:
           Copy-Item PACKAGE-README.txt payload/README.txt
           New-Item dist -ItemType Directory | Out-Null
           & ./deps/inno/ISCC.exe "/DPayload=$PWD\payload" "/DOutDir=$PWD\dist" installer/windows/Pulvis.iss
-          $zip = 'Pulvis-VST3-1.0-windows-x64-gpl.zip'
+          $zip = 'Pulvis-VST3-1.0-windows-x64-psal.zip'
           $exe = 'Pulvis-VST3-1.0-windows-x64.exe'
           [IO.Compression.ZipFile]::CreateFromDirectory("$PWD/payload","$PWD/dist/$zip")
           $exe,$zip | ForEach-Object {

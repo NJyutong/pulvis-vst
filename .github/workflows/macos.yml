@@ -51,7 +51,8 @@ jobs:
               '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DSMTG_BUILD_UNIVERSAL_BINARY=ON \
               -DSMTG_DISABLE_CODE_SIGNING=ON -DSMTG_CREATE_PLUGIN_LINK=OFF \
               -DSDK_ROOT="$sdk" -DCSOUND_ROOT="$cs" -DAUDIOUNIT_ROOT="$apple"
-          cmake --build "$build" --config Release --target pulvis_mac_all --parallel 3
+          cmake --build "$build" --config Release --target pulvis_mac_all pulvis_license_test --parallel 3
+          node tests/licensing.mjs "$build/Release/pulvis_license_test"
           paths="$build/paths/Release"
           validator=$(cat "$paths/validator")
           cp "$paths/editor-test" build/macos-editor-test.txt
@@ -76,7 +77,10 @@ jobs:
               ditto "$(cat "$paths/${target}AU")" "$au"
               mkdir -p "$res/licenses" "$res/csound/opcodes" "$vst/Contents/Frameworks" "$aures/licenses"
               cp "$build/$score.csd" "$res/$filename.csd"
-              cp LICENSE "$res/licenses/Pulvis-GPL-3.0.txt"
+              cp LICENSE "$res/licenses/Pulvis-PSAL-1.0.txt"
+              cp licenses/Monocypher.txt "$res/licenses/"
+              cp docs/licensing/LICENSE.zh-CN.md "$res/licenses/LICENSE.zh-CN.txt"
+              cp docs/licensing/LICENSE.ru.md "$res/licenses/LICENSE.ru.txt"
               cp licenses/Csound-LGPL.txt licenses/Pulvis-Pro-MIT.txt SOURCES.md "$res/licenses/"
               cp "$sdk/LICENSE.txt" "$res/licenses/Steinberg-MIT.txt"
               cp "$audit/CSOUND-NOTICES.txt" "$audit/Csound-source.zip" "$res/licenses/"

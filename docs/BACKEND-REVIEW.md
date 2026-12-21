@@ -1,6 +1,6 @@
 # Pulvis VST3 1.0 backend review
 
-Windows x64 · GPL-3.0-only
+Historical Windows x64 tests · GPL-3.0-only
 
 The measurements below predate the 1.0 version change. No 1.0 binaries have been validated yet.
 

@@ -21,7 +21,7 @@
 ### Windows x64 · VST3
 
 1. Close your DAW. From **Releases**, download `Pulvis-VST3-1.0-windows-x64.exe`. Double-click the installer, choose a language and approve the system installation. It includes Csound and installs all three plugins in `C:\Program Files\Common Files\VST3`. The current installer is unsigned. Check its SHA-256 against `SHA256SUMS.txt`.
-2. For manual installation, use `Pulvis-VST3-1.0-windows-x64-gpl.zip` instead. Copy the complete `.vst3` folders to the location above or to `%LOCALAPPDATA%\Programs\Common\VST3` if your host scans it. Keep one copy of each plugin.
+2. For manual installation, use `Pulvis-VST3-1.0-windows-x64-psal.zip` instead. Copy the complete `.vst3` folders to the location above or to `%LOCALAPPDATA%\Programs\Common\VST3` if your host scans it. Keep one copy of each plugin.
 3. Restart the DAW, rescan plugins and search for **Pulvis**. Insert **Freeze FX** on an audio track and **Grain Osc** or **Grain Sample** on an instrument track that receives MIDI.
 
 ### macOS 12+ · VST3 and AUv2
@@ -87,4 +87,8 @@ All three default to stereo. A mono output averages the two channels. Freeze acc
 
 Copyright © 2026 Zhang Shengwei
 
-Pulvis is released under the **[GNU General Public License v3.0 (GPL-3.0-only)](LICENSE)**. See [sources and third-party notices](SOURCES.md) for Pulvis Pro, CsModular, Csound, the Steinberg VST3 SDK and Apple AudioUnitSDK.
+This audit candidate uses the [Pulvis Source-Available License v1.0](LICENSE) (PSAL-1.0). It is not OSI-approved open source. Earlier GPL-3.0-only grants remain valid. Personal noncommercial use, noncommercial education and research are free. Eligible emerging creators and small studios may self-declare under §3 (up to 20,000 followers on the largest single platform, 90 calendar days after crossing the threshold). Commercial music production or release requires a signed one-time license and payment. Enterprise and integration rights require separate agreements.
+
+You may study, privately modify and compile source and share clearly identified modified source noncommercially under §6. Unauthorized binary distribution, repackaging, resale and commercial integration are prohibited. The De-Claude clause restricts Anthropic and Claude processing under §8. Contact the rightsholder at njyutongz@gmail.com privately for commercial terms. The full license and signed agreements govern.
+
+Open Settings → License Manager to declare eligibility, inspect terms or import and remove an offline certificate. Free use needs no account or activation. This candidate ships without a production signing public key. [Commercial terms](COMMERCIAL_LICENSE.md) · [FAQ](LICENSING_FAQ.md) · [Third-party notices](SOURCES.md)

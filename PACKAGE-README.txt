@@ -1,6 +1,6 @@
 Pulvis VST3 1.0 · Windows x64
 English / 简体中文 / Русский
-Copyright © 2026 Zhang Shengwei · GPL-3.0-only
+Copyright © 2026 Zhang Shengwei · PSAL-1.0 · audit candidate
 
 ENGLISH
 
@@ -82,8 +82,11 @@ WAV · RIFF/WAVE · PCM 8/16/24/32 · IEEE float 32/64 · WAVE_FORMAT_EXTENSIBLE
 8–384 kHz · 1–8 channels · first channel / 第一声道 / первый канал
 60 s · 256 MiB per file / 每个文件 / на файл
 
-GNU General Public License v3.0 only · LICENSE
+Pulvis Source-Available License v1.0 · LICENSE
 Third-party notices / 第三方声明 / Лицензии сторонних компонентов
 Contents\Resources\licenses\SOURCES.md
 Source / 源码 / Исходный код
-Pulvis-VST3-1.0-source.zip
+Csound source / Csound 源码 / Исходный код Csound
+Contents/Resources/licenses/Csound-source.zip
+Pulvis source / 项目源码 / Исходный код Pulvis
+https://github.com/NJyutong/pulvis-vst

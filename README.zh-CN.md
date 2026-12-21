@@ -21,7 +21,7 @@
 ### Windows x64 · VST3
 
 1. 关闭宿主，从 **Releases** 下载 `Pulvis-VST3-1.0-windows-x64.exe`。双击安装包，选择语言并允许系统安装。三款插件均内置 Csound，安装到 `C:\Program Files\Common Files\VST3`。当前安装包未签名，请用 `SHA256SUMS.txt` 核对 SHA-256。
-2. 如需手动安装，改用 `Pulvis-VST3-1.0-windows-x64-gpl.zip`。解压后将三个完整的 `.vst3` 文件夹复制到上述目录。如果宿主会扫描 `%LOCALAPPDATA%\Programs\Common\VST3`，也可放在该目录。每款插件只保留一份。
+2. 如需手动安装，改用 `Pulvis-VST3-1.0-windows-x64-psal.zip`。解压后将三个完整的 `.vst3` 文件夹复制到上述目录。如果宿主会扫描 `%LOCALAPPDATA%\Programs\Common\VST3`，也可放在该目录。每款插件只保留一份。
 3. 重启宿主，重新扫描插件并搜索 **Pulvis**。在音频轨加载 **Freeze FX**，在接收 MIDI 的乐器轨加载 **Grain Osc** 或 **Grain Sample**。
 
 ### macOS 12 及以上 · VST3 与 AUv2
@@ -87,4 +87,8 @@
 
 Copyright © 2026 Zhang Shengwei
 
-Pulvis 采用 **[GNU 通用公共许可证第 3 版（GPL-3.0-only）](LICENSE)** 发布。Pulvis Pro、CsModular、Csound、Steinberg VST3 SDK 和 Apple AudioUnitSDK 的来源及许可声明见[来源说明](SOURCES.md)。
+本审计候选版采用 [Pulvis 源码可用许可协议第 1.0 版](LICENSE)（PSAL-1.0），不属于 OSI 认可的开源软件。既有 GPL-3.0-only 授权继续有效。个人非商业使用、非商业教学及学术研究免费。符合第 3 条的新兴音乐创作者和小型工作室可自行申报，按粉丝人数最高的单个平台计算，上限为 20,000 人（含本数），超出后有 90 个自然日过渡期。商业音乐制作或发行须事先签约并一次性付费。企业及第三方集成须另行签约。
+
+可阅读、研究、私下修改及编译源码，依第 6 条标明改动后可非商业分享修改版源码。未经授权不得分发二进制文件、重新打包发行、转售或商业集成。第 8 条 De-Claude 对 Anthropic 和 Claude 处理源码作出专项限制。商业授权请私下联系权利人（njyutongz@gmail.com）。完整条件以许可协议和双方签订的合同为准。
+
+在“设置 → 授权管理”中可申报资格、查看条款、导入或移除离线证书。免费使用无需注册或激活。本候选版尚未配置正式签发公钥。[简体中文参考译本](docs/licensing/LICENSE.zh-CN.md) · [常见问题](LICENSING_FAQ.md) · [第三方声明](SOURCES.md)

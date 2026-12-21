@@ -37,6 +37,7 @@ class GrainView final : public EditorView {
     uint64_t drawnRevision{};
     Spectrum spectrum;
     OutputMeter meter;
+    LicenseSheet licenseSheet;
     int mouseX{-100},mouseY{-100},footerLeft{510};
     int active{-1},originY{};
     double originValue{};
@@ -415,7 +416,7 @@ class GrainView final : public EditorView {
         const auto hint=active>=0 ?
             parameterHelp(controlName(active),valueText(active),ctl->language,true) : help;
         footerLeft=footer(dc,type,options,theme(),int(display.frame[1]),hint,meter);
-        drawSheet(dc,type,options,ctl->overlay,theme(),tr(plugName,samplePlugin?L"颗粒采样":L"颗粒振荡器",samplePlugin?L"Гранулярный сэмплер":L"Гранулярный осциллятор"));
+        drawSheet(dc,type,options,ctl->overlay,licenseSheet,theme(),tr(plugName,samplePlugin?L"颗粒采样":L"颗粒振荡器",samplePlugin?L"Гранулярный сэмплер":L"Гранулярный осциллятор"));
         canvas.end();
         drawnRevision=ctl->sampleRevision;
     }
@@ -490,6 +491,7 @@ class GrainView final : public EditorView {
             ctl->overlay=0;
             break;
         case Settings::Close: ctl->overlay=0; break;
+        case Settings::License: licenseSheet.open(); ctl->overlay=3; break;
         case Settings::About: ctl->overlay=2; break;
         case Settings::None: break;
         }
@@ -498,6 +500,7 @@ class GrainView final : public EditorView {
         if(!ctl->overlay) canvas.motion.press(x,y);
         if(active>=0) finish();
         if(ctl->overlay==1) { clearHelp(); settingsClick(x,y); return; }
+        if(ctl->overlay==3) { licenseSheet.click(x,y,ctl->language,ctl->overlay); redraw(); return; }
         if(ctl->overlay==2) { ctl->overlay=0; return; }
         if(meter.hit(x,y)) { meter.reset(); return; }
         if(uiInside(x,y,706,8,44,24)) { ctl->language=(ctl->language+1)%3; return; }

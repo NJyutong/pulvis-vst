@@ -29,7 +29,7 @@ function(pulvis_mac target product variant type subtype)
   endif()
   set(identifier "io.github.njyutong.pulvis.${subtype}")
   smtg_add_vst3plugin(${target} PACKAGE_NAME "${product}" ${sources} "${mac}/editor.mm" "${mac}/native_canvas.mm")
-  target_link_libraries(${target} PRIVATE sdk "-framework Cocoa" "-framework CoreFoundation"
+  target_link_libraries(${target} PRIVATE sdk pulvis_license "-framework Cocoa" "-framework CoreFoundation"
     "-framework CoreGraphics" "-framework UniformTypeIdentifiers")
   target_include_directories(${target} PRIVATE src "${mac}" "${CSOUND_ROOT}/Headers")
   target_compile_definitions(${target} PRIVATE ${variant} PULVIS_PANEL=${target}Panel)

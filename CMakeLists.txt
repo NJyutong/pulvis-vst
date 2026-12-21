@@ -53,11 +53,37 @@ set(SMTG_CREATE_PLUGIN_LINK OFF CACHE BOOL "")
 set(SMTG_RUN_VST_VALIDATOR OFF CACHE BOOL "")
 add_subdirectory("${SDK_ROOT}" sdk)
 set(public_sdk_SOURCE_DIR "${SDK_ROOT}/public.sdk")
+set(PULVIS_PUBLIC_KEYS "" CACHE STRING "Ed25519 public key ring, id=hex;id=hex")
+foreach(entry IN LISTS PULVIS_PUBLIC_KEYS)
+  if(NOT entry MATCHES "^([a-zA-Z0-9._-]+)=([0-9a-f]+)$")
+    message(FATAL_ERROR "Invalid public key entry")
+  endif()
+  string(LENGTH "${CMAKE_MATCH_2}" hex_length)
+  if(NOT hex_length EQUAL 64)
+    message(FATAL_ERROR "Expected 32 public key bytes")
+  endif()
+endforeach()
+configure_file(src/licensing/trusted.hpp.in trusted.hpp @ONLY)
+add_library(pulvis_license STATIC src/licensing/license.cpp src/licensing/storage.cpp
+  vendor/monocypher/monocypher.c vendor/monocypher/monocypher-ed25519.c)
+target_include_directories(pulvis_license PRIVATE vendor/monocypher "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(pulvis_license PRIVATE PULVIS_VERSION="${PROJECT_VERSION}" NOMINMAX WIN32_LEAN_AND_MEAN)
+set_target_properties(pulvis_license PROPERTIES C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden)
+if(MSVC)
+  target_compile_options(pulvis_license PRIVATE /utf-8)
+  target_link_libraries(pulvis_license PUBLIC comdlg32 shell32)
+endif()
+add_executable(pulvis_license_test EXCLUDE_FROM_ALL tests/license-check.cpp)
+target_link_libraries(pulvis_license_test PRIVATE pulvis_license)
+target_include_directories(pulvis_license_test PRIVATE src)
 if(APPLE)
   include(platform/macos/targets.cmake)
   return()
 endif()
-option(PULVIS_REBUILT_CSOUND "Require the matched Windows Csound source delivery" OFF)
+option(PULVIS_REBUILT_CSOUND "Require the matched Windows Csound source delivery" ON)
+if(NOT PULVIS_REBUILT_CSOUND)
+  message(FATAL_ERROR "PSAL candidates require the matched Csound source delivery. See tools/csound/README.md")
+endif()
 function(pulvis_resources target resources csd dest)
   set(csound_delivery)
   if(PULVIS_REBUILT_CSOUND)
@@ -76,7 +102,10 @@ function(pulvis_resources target resources csd dest)
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SDK_ROOT}/LICENSE.txt" "${resources}/licenses/Steinberg-MIT.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/licenses/Csound-LGPL.txt" "${resources}/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/licenses/Pulvis-Pro-MIT.txt" "${resources}/licenses"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${resources}/licenses/Pulvis-GPL-3.0.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE" "${resources}/licenses/Pulvis-PSAL-1.0.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/licenses/Monocypher.txt" "${resources}/licenses/"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/docs/licensing/LICENSE.zh-CN.md" "${resources}/licenses/LICENSE.zh-CN.txt"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/docs/licensing/LICENSE.ru.md" "${resources}/licenses/LICENSE.ru.txt"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/SOURCES.md" "${resources}/licenses"
     ${csound_delivery}
     # Older builds generated a project-wide MIT notice in this directory.
@@ -84,7 +113,7 @@ function(pulvis_resources target resources csd dest)
     VERBATIM)
 endfunction()
 smtg_add_vst3plugin(PulvisFreezeFX PACKAGE_NAME "Pulvis Freeze FX" src/plugin.cpp src/engine.cpp src/freeze_view.cpp)
-target_link_libraries(PulvisFreezeFX PRIVATE sdk comctl32 shell32 d2d1 dwrite)
+target_link_libraries(PulvisFreezeFX PRIVATE sdk pulvis_license comctl32 shell32 d2d1 dwrite)
 target_compile_options(PulvisFreezeFX PRIVATE /utf-8)
 target_include_directories(PulvisFreezeFX PRIVATE "${CSOUND_ROOT}/include/csound")
 target_compile_definitions(PulvisFreezeFX PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -94,7 +123,7 @@ pulvis_resources(freeze_resources "${resources}" "${CMAKE_CURRENT_BINARY_DIR}/Fr
 add_dependencies(PulvisFreezeFX freeze_resources)
 function(add_grain_plugin target package variant csd)
   smtg_add_vst3plugin(${target} PACKAGE_NAME "${package}" src/instrument.cpp src/instrument_engine.cpp src/fixed_read.cpp)
-  target_link_libraries(${target} PRIVATE sdk bcrypt comdlg32 comctl32 shell32 d2d1 dwrite)
+  target_link_libraries(${target} PRIVATE sdk pulvis_license bcrypt comdlg32 comctl32 shell32 d2d1 dwrite)
   target_include_directories(${target} PRIVATE "${CSOUND_ROOT}/include/csound")
   target_compile_definitions(${target} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN ${variant})
   target_compile_options(${target} PRIVATE /utf-8)
