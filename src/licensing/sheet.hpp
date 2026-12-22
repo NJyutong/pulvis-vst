@@ -98,6 +98,7 @@ struct LicenseSheet {
             fitText(dc,font.normal,134,190,530,tr(L"Copy your PV code, then choose Paste & activate.",L"复制收到的 PV 激活码，再点击「粘贴并激活」。",L"Скопируйте код PV и нажмите «Вставить и активировать»."),textHi);
             fitText(dc,font.help,134,227,530,tr(L"Sends code, local ID and computer/device hashes to Pulvis via Cloudflare.",L"将通过 Cloudflare 向 Pulvis 提交激活码、本机 ID、电脑名和设备标识的摘要。",L"Cloudflare передаст код, ID установки и хеши имени и устройства."),textMid);
             fitText(dc,font.help,134,253,530,tr(L"First activation binds this device. You can use Pulvis offline afterwards.",L"首次激活绑定当前设备，之后可离线使用。点击空白处返回。",L"После привязки устройства можно работать без интернета."),textMid);
+            fitText(dc,font.help,134,279,530,tr(L"Codes: Artist and Project only. Studio, Enterprise or OEM? Contact us.",L"激活码仅限个人音乐人和单项目。工作室、企业、OEM / 集成请联系权利人。",L"Коды для музыкантов и проектов. Студиям, компаниям и OEM — по запросу."),textMid);
             button(dc,font,134,310,258,41,tr(L"Paste & activate",L"粘贴并激活",L"Вставить и активировать"),textHi,theme.deep,theme.accent);
             button(dc,font,402,310,264,41,tr(L"Offline file",L"离线文件",L"Файл лицензии"));
             return;

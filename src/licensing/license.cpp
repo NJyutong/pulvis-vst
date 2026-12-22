@@ -161,6 +161,7 @@ Certificate verify(View file,View keys,int64_t now,View binding){
        (!expires.empty()&&(!number(expires,stop)||stop<=start||stop>253402300799LL)))return error(Status::Damaged);
     auto min=version(lo),max=version(hi),running=version(PULVIS_VERSION);
     auto split=scope.find(':');
+    if(online&&type!="artist"&&type!="project")return error(Status::Scope);
     if(product!="pulvis-vst"||min<0||running<min||running>max||split==View::npos||
        scope.substr(0,split)!=type||!token(scope.substr(split+1))||
        (type!="project"&&type!="artist"&&type!="studio"&&type!="enterprise"&&type!="oem"))return error(Status::Scope);

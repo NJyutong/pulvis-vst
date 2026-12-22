@@ -40,6 +40,13 @@ const signed=(msg,key)=>msg+sign(null,Buffer.from(msg),key).toString('hex')+'\n'
 const grant=signed(fields.join('\n')+'\n',privateKey)
 const online=signed(grant+input.binding+'\n',delegate.privateKey)
 assert.equal(status(online),2)
+for(const type of ['project','studio','enterprise','oem']){
+ const variant=fields.slice()
+ variant[4]=type
+ variant[6]=type+':example'
+ const delegated=signed(variant.join('\n')+'\n',privateKey)
+ assert.equal(status(signed(delegated+input.binding+'\n',delegate.privateKey)),type==='project'?2:6)
+}
 assert.equal(status(grant),3)
 assert.equal(status(online,now,ring,renamed),11)
 assert.equal(status(online.replace(input.binding,renamed)),5)

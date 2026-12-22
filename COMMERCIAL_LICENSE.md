@@ -1,5 +1,7 @@
 # Commercial music licensing
 
+**Activation** · Personal Free is ready on first launch. Self-declare Emerging Creator in Settings. Neither requires a code or internet access. Only Commercial Artist and Commercial Project use online codes. For Commercial Studio, Enterprise or OEM / Integration, [contact the rightsholder](mailto:njyutongz@gmail.com) to arrange terms and a separate license.
+
 Independent musicians with **fewer than 10,000 followers or subscribers on their largest platform** may produce and release their own commercial music without a separate license, payment or activation. Use the highest single-platform count under §3, without adding platforms or counting monthly listeners. This exception is personal and excludes studios and companies. At 10,000 or more, new commercial production or release requires a paid license. The 90-day transition in §3 does not extend this exception.
 
 Contact the rightsholder at njyutongz@gmail.com to arrange a private discussion. Do not post contracts or personal data in public issues. For paid licenses, before commercial production or distribution, agree on the named licensee, project or studio, covered releases, version range and one-time payment. A certificate records the signed grant. It cannot broaden it.

@@ -17,6 +17,8 @@
 > **Free commercial use for independent musicians** — Independent musicians with **fewer than 10,000 followers or subscribers on their largest platform** may produce and release their own commercial music without a separate license, payment or activation.
 >
 > **Paid**　Commercial Project · Commercial Artist · Commercial Studio · Enterprise · OEM / Integration
+>
+> **Activation** · Personal Free is ready on first launch. Self-declare Emerging Creator in Settings. Neither requires a code or internet access. Only Commercial Artist and Commercial Project use online codes. For Commercial Studio, Enterprise or OEM / Integration, [contact the rightsholder](mailto:njyutongz@gmail.com) to arrange terms and a separate license.
 
 <p align="center"><strong>Freeze time. Let tones climb.</strong></p>
 
