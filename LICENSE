@@ -4,7 +4,11 @@ Audit branch candidate. No formal release or completed legal review is implied. 
 
 ## 1. Coverage
 
-The rightsholder grants you a nonexclusive license on the terms below only for Pulvis VST (微粒) material expressly released under PSAL-1.0. All other rights are reserved. Source is available under restrictions. This is not an OSI-approved open source license. Earlier GPL grants remain intact. Independent third-party code and assets retain their own licenses. Nothing here restricts mandatory rights or rights under those licenses, including modification for your own use, reverse engineering to debug those modifications and replacement of compatible libraries as required by the LGPL.
+The rightsholder grants you a nonexclusive license on the terms below only for Pulvis VST (微粒) material expressly released under PSAL-1.0. All other rights are reserved. Source is available under restrictions. This is not an OSI-approved open source license.
+
+**New and historical releases.** Once PSAL-1.0 takes effect, the rightsholder offers new official versions of Pulvis solely under PSAL-1.0, without a GPL-3.0-only alternative. Existing GPL-3.0-only grants for earlier releases remain in force on their original terms. They do not automatically cover new material first released under PSAL-1.0.
+
+Independent third-party code and assets retain their own licenses. Nothing here restricts mandatory rights or rights under those licenses, including modification for your own use, reverse engineering to debug those modifications and replacement of compatible libraries as required by the LGPL.
 
 ## 2. Free use
 
