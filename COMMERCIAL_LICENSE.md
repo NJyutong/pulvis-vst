@@ -1,6 +1,8 @@
 # Commercial music licensing
 
-Contact the rightsholder at njyutongz@gmail.com to arrange a private discussion. Do not post contracts or personal data in public issues. Before commercial production or distribution, agree on the named licensee, project or studio, covered releases, version range and one-time payment. A certificate records the signed grant. It cannot broaden it.
+Independent musicians with **fewer than 10,000 followers or subscribers on their largest platform** may produce and release their own commercial music without a separate license, payment or activation. Use the highest single-platform count under §3, without adding platforms or counting monthly listeners. This exception is personal and excludes studios and companies. At 10,000 or more, new commercial production or release requires a paid license. The 90-day transition in §3 does not extend this exception.
+
+Contact the rightsholder at njyutongz@gmail.com to arrange a private discussion. Do not post contracts or personal data in public issues. For paid licenses, before commercial production or distribution, agree on the named licensee, project or studio, covered releases, version range and one-time payment. A certificate records the signed grant. It cannot broaden it.
 
 - Single Project License covers the named project permanently.
 - Lifetime Artist License covers the named artist within the agreement.

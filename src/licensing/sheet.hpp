@@ -94,7 +94,7 @@ struct LicenseSheet {
         row(tr(L"Certificate ID",L"商业证书编号",L"Номер сертификата"),licensing::wide(cert.id));
         row(tr(L"Status",L"状态",L"Статус"),status(state));
         row(tr(L"Commercial rights",L"商业权限",L"Коммерческие права"),state==S::Valid?
-            tr(L"Within agreement only",L"仅限协议约定范围",L"В пределах договора"):tr(L"None",L"无",L"Нет"));
+            tr(L"Within agreement only",L"仅限协议约定范围",L"В пределах договора"):tr(L"See §4 exception",L"参见第 4 条商用例外",L"См. исключение в разд. 4"));
         row(tr(L"Scope",L"授权范围",L"Объём прав"),licensing::wide(cert.scope));
         wchar_t date[40]{};
         if(cert.expires){

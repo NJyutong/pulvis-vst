@@ -14,9 +14,9 @@
 > - **Personal Free** — Hobbyists and independent musicians can make and release music for noncommercial purposes, free forever. Students, teachers and researchers can use Pulvis for noncommercial study, teaching and academic research.
 > - **Emerging Creator** — Independent musicians, producers, composers, arrangers and small studios starting out can self-declare eligibility if making music is their main activity and they have **no more than 20,000 followers or subscribers on any one platform**. Counts across platforms are never added together.
 >
-> **Paid**　Commercial Project · Commercial Artist · Commercial Studio · Enterprise · OEM / Integration
+> **Free commercial use for independent musicians** — Independent musicians with **fewer than 10,000 followers or subscribers on their largest platform** may produce and release their own commercial music without a separate license, payment or activation.
 >
-> **Commercial music production or release requires a paid license.**
+> **Paid**　Commercial Project · Commercial Artist · Commercial Studio · Enterprise · OEM / Integration
 
 <p align="center"><strong>Freeze time. Let tones climb.</strong></p>
 
@@ -41,6 +41,7 @@ Include your intended use and the license you’re interested in. Personal Free 
 | Cost | License | Coverage |
 |---|---|---|
 | Free | Personal Free | Personal noncommercial music production and release, noncommercial education and research |
+| Free | Independent musician exception (§4) | Own commercial music, under 10,000 followers on the largest platform |
 | Free | Emerging Creator | Noncommercial use by eligible independent creators and small studios who self-declare under §3 |
 | Paid | Commercial Project | One named commercial music project (Single Project License) |
 | Paid | Commercial Artist | One artist’s commercial work (Lifetime Artist License for a perpetual buyout) |
@@ -48,7 +49,7 @@ Include your intended use and the license you’re interested in. Personal Free 
 | Paid | Enterprise | Organizational use under a separate agreement |
 | Paid | OEM / Integration | Product integration, bundling or white labeling under a separate agreement |
 
-**Commercial music production or release requires a paid license**, including for Emerging Creators. See the [commercial terms](COMMERCIAL_LICENSE.md) for buyouts and separately agreed fixed terms.
+Use the highest single-platform count under §3, without adding platforms or counting monthly listeners. This exception is personal and excludes studios and companies. At 10,000 or more, new commercial production or release requires a paid license. The 90-day transition in §3 does not extend this exception. See the [commercial terms](COMMERCIAL_LICENSE.md) for buyouts and separately agreed fixed terms.
 
 ## Downloads and installation
 
@@ -117,7 +118,7 @@ The [CsModular edition](https://github.com/NJyutong/csmodular-pulvis) is distrib
 
 Copyright © 2026 Zhang Shengwei
 
-This audit candidate uses the [Pulvis Source-Available License v1.0](LICENSE) (PSAL-1.0). It is not OSI-approved open source. Earlier GPL-3.0-only grants remain valid. Personal noncommercial use, noncommercial education and research are free. Eligible emerging creators and small studios may self-declare under §3 (up to 20,000 followers on the largest single platform, 90 calendar days after crossing the threshold). Commercial music production or release requires a signed one-time license and payment. Enterprise and integration rights require separate agreements.
+This audit candidate uses the [Pulvis Source-Available License v1.0](LICENSE) (PSAL-1.0). It is not OSI-approved open source. Earlier GPL-3.0-only grants remain valid. Personal noncommercial use, noncommercial education and research are free. Eligible emerging creators and small studios may self-declare under §3 (up to 20,000 followers on the largest single platform, 90 calendar days after crossing the threshold). Outside the independent musician exception in §4, commercial music production or release requires a signed one-time license and payment. Enterprise and integration rights require separate agreements.
 
 You may study, privately modify and compile source and share clearly identified modified source noncommercially under §6. Unauthorized binary distribution, repackaging, resale and commercial integration are prohibited. The De-Claude clause restricts Anthropic and Claude processing under §8. Contact the rightsholder at njyutongz@gmail.com privately for commercial terms. The full license and signed agreements govern.
 
