@@ -5,7 +5,7 @@
 namespace pulvis::panel {
 struct LicenseSheet {
     licensing::Manager manager;
-    bool confirming=false,copied=false;
+    bool confirming=false,copied=false,online=false;
     using S=licensing::Status;
     LicenseSheet(){manager.initialize();}
     unsigned generation=0;
@@ -14,13 +14,23 @@ struct LicenseSheet {
         if(value==generation)return false;
         generation=value;
         auto message=manager.message;
+        if(message==S::Connecting)message=licensing::activationResult();
         manager.load();
         if(manager.message==S::Personal)manager.message=message;
         return true;
     }
-    void open(){generation=licensing::syncGeneration();confirming=copied=false;manager.load();}
+    void open(){generation=licensing::syncGeneration();online=confirming=copied=false;manager.load();}
     void click(int x,int y,int language,int& overlay){
         if(x<114||x>=686||y<54||y>=426||(x>635&&y<99)){overlay=1;return;}
+        if(manager.message==S::Connecting)return;
+        if(online){
+            online=false;
+            if(y>=310&&y<351&&x>=134&&x<392)
+                manager.message=licensing::requestActivation(licensing::clipboardCode());
+            else if(y>=310&&y<351&&x>=402&&x<666)
+                manager.importFile(licensing::pickCertificate(language));
+            return;
+        }
         bool remove=confirming;
         confirming=copied=false;
         try{
@@ -32,7 +42,7 @@ struct LicenseSheet {
             }
             if(y>=366&&y<400&&x>=134&&x<666){
                 switch((x-134)/133){
-                    case 0:manager.importFile(licensing::pickCertificate(language));break;
+                    case 0:online=true;break;
                     case 1:licensing::openTerms(language);break;
                     case 2:if(*licensing::contactURL)licensing::contact();break;
                     case 3:if(remove)manager.remove();else confirming=true;break;
@@ -48,6 +58,10 @@ struct LicenseSheet {
         if(cert.expires&&std::time(nullptr)>=cert.expires)state=S::Expired;
         auto status=[&](S s){
             switch(s){
+            case S::Connecting:return tr(L"Activating…",L"正在联网激活…",L"Активация…");
+            case S::InvalidCode:return tr(L"Copy a valid PV code first",L"请先复制完整有效的 PV 激活码",L"Скопируйте действующий код PV");
+            case S::Network:return tr(L"Connection failed · retry",L"连接失败，请重试",L"Нет связи, повторите попытку");
+            case S::Occupied:return tr(L"Already bound to another device",L"已绑定其他设备，请联系换机",L"Код привязан к другому устройству");
             case S::Personal:return tr(L"Free",L"免费",L"Бесплатно");
             case S::Emerging:return tr(L"Self-declared",L"已自主申报",L"По заявлению пользователя");
             case S::Valid:return tr(L"Verified offline",L"离线验签通过",L"Подпись проверена");
@@ -79,6 +93,15 @@ struct LicenseSheet {
         text(dc,Face::bold13,134,81,tr(L"License Manager",L"授权管理",L"Управление лицензиями"),textHi);
         text(dc,Face::regular16,658,81,L"×",textMid,TA_CENTER);
         fill(dc,134,102,532,1,line);
+        if(online){
+            text(dc,Face::bold13,134,148,tr(L"Activate with a code",L"使用激活码",L"Активация по коду"),textHi);
+            fitText(dc,font.normal,134,190,530,tr(L"Copy your PV code, then choose Paste & activate.",L"复制收到的 PV 激活码，再点击「粘贴并激活」。",L"Скопируйте код PV и нажмите «Вставить и активировать»."),textHi);
+            fitText(dc,font.help,134,227,530,tr(L"Sends code, local ID and computer/device hashes to Pulvis via Cloudflare.",L"将通过 Cloudflare 向 Pulvis 提交激活码、本机 ID、电脑名和设备标识的摘要。",L"Cloudflare передаст код, ID установки и хеши имени и устройства."),textMid);
+            fitText(dc,font.help,134,253,530,tr(L"First activation binds this device. You can use Pulvis offline afterwards.",L"首次激活绑定当前设备，之后可离线使用。点击空白处返回。",L"После привязки устройства можно работать без интернета."),textMid);
+            button(dc,font,134,310,258,41,tr(L"Paste & activate",L"粘贴并激活",L"Вставить и активировать"),textHi,theme.deep,theme.accent);
+            button(dc,font,402,310,264,41,tr(L"Offline file",L"离线文件",L"Файл лицензии"));
+            return;
+        }
         text(dc,font.help,134,117,tr(L"Local license ID",L"本机授权 ID",L"Локальный ID"),textLo);
         fitText(dc,font.help,310,117,230,licensing::wide(manager.binding.substr(0,32)),textHi);
         button(dc,font,545,105,121,24,copied?tr(L"Copied",L"已复制",L"Скопировано"):
@@ -116,7 +139,7 @@ struct LicenseSheet {
         else if(state==S::Emerging)
             text(dc,font.help,134,332,tr(L"Over 20,000 followers on one platform? See §3 for the 90-day transition.",L"单平台超过 20,000 人后的 90 个自然日过渡期详见第 3 条。",L"Свыше 20 000 подписчиков на одной площадке — 90 дней по разделу 3."),textMid);
         else fitText(dc,font.help,134,332,524,licensing::wide(cert.agreement),textMid);
-        button(dc,font,134,366,125,34,tr(L"Import",L"导入授权",L"Импорт"));
+        button(dc,font,134,366,125,34,tr(L"Activate",L"立即激活",L"Активировать"));
         button(dc,font,267,366,125,34,tr(L"Agreement",L"查看协议",L"Соглашение"));
         button(dc,font,400,366,125,34,*licensing::contactURL?tr(L"Contact",L"商业联系",L"Связаться"):tr(L"Contact · TBA",L"联系待公布",L"Контакты позже"));
         button(dc,font,533,366,125,34,confirming?tr(L"Confirm?",L"确认移除？",L"Подтвердить?"):tr(L"Remove",L"移除本地授权",L"Удалить"));

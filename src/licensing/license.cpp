@@ -122,8 +122,10 @@ Certificate verify(View file,View keys,int64_t now,View binding){
         rest.remove_prefix(end+1);
     }
     auto [schema,key,id,holder,type,product,scope,issued,expires,agreement,lo,hi,device,signature]=fields;
-    if(!rest.empty()||!token(key))return error(Status::Damaged);
-    if(schema!="pulvislicense/3")return error(Status::Schema);
+    if(!token(key))return error(Status::Damaged);
+    const bool online=schema=="pulvislicense/4";
+    if(!online&&schema!="pulvislicense/3")return error(Status::Schema);
+    if(!online&&!rest.empty())return error(Status::Damaged);
     std::array<uint8_t,64> sig;
     std::array<uint8_t,32> pub;
     std::array<uint8_t,16> serial;
@@ -142,7 +144,16 @@ Certificate verify(View file,View keys,int64_t now,View binding){
     }
     if(!found)return error(Status::UnknownKey);
     if(crypto_ed25519_check(sig.data(),pub.data(),reinterpret_cast<const uint8_t*>(file.data()),
-                            file.size()-signature.size()-1)!=0)return error(Status::BadSignature);
+                            file.size()-rest.size()-signature.size()-1)!=0)return error(Status::BadSignature);
+    if(online){
+        // The root signs the exact commercial grant and its delegated public key.
+        // The delegated signature covers that whole grant plus all three identifiers.
+        if(rest.size()!=98+1+128+1||rest[98]!='\n'||!hex(device,pub)||!hex(rest.substr(99,128),sig))
+            return error(Status::Damaged);
+        if(crypto_ed25519_check(sig.data(),pub.data(),reinterpret_cast<const uint8_t*>(file.data()),
+                                file.size()-129)!=0)return error(Status::BadSignature);
+        device=rest.substr(0,98);
+    }
     if(device.size()!=98||device[65]!='.'||device[32]!='.'||!hex(device.substr(0,32),serial)||
        !hex(device.substr(33,32),serial)||!hex(device.substr(66),serial)||device!=binding)return error(Status::Binding);
     int64_t start=0,stop=0;

@@ -237,6 +237,12 @@ std::wstring chooseMacWave(int language) {
     return [picker runModal]==NSModalResponseOK?wideString(picker.URL.path):std::wstring{};
 }
 namespace licensing {
+std::string clipboardCode(){
+    NSString* text=[[NSPasteboard generalPasteboard] stringForType:NSPasteboardTypeString];
+    if(!text||text.length>64)return {};
+    const char* value=[text UTF8String];
+    return value?value:"";
+}
 bool copyBinding(const std::string& value) {
     auto board=[NSPasteboard generalPasteboard];
     [board clearContents];

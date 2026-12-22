@@ -32,6 +32,20 @@ const status=(file,when=now,keys=ring,binding=input.binding)=>Number(run([keys,S
 const file=issue(input,privateKey,now)
 assert.equal(inspect(file,publicKey,'active').holder,input.holder)
 assert.equal(status(file),2)
+const delegate=generateKeyPairSync('ed25519')
+const fields=file.toString().split('\n').slice(0,13)
+fields[0]='pulvislicense/4'
+fields[12]=publicHex(delegate.publicKey)
+const signed=(msg,key)=>msg+sign(null,Buffer.from(msg),key).toString('hex')+'\n'
+const grant=signed(fields.join('\n')+'\n',privateKey)
+const online=signed(grant+input.binding+'\n',delegate.privateKey)
+assert.equal(status(online),2)
+assert.equal(status(grant),3)
+assert.equal(status(online,now,ring,renamed),11)
+assert.equal(status(online.replace(input.binding,renamed)),5)
+assert.equal(status(signed(grant+input.binding+'\n',privateKey)),5)
+assert.equal(status(signed(grant.replace('ref-1','ref-2')+input.binding+'\n',delegate.privateKey)),5)
+assert.equal(status(online+'x'),3)
 for(let i=0;i<98;i++){
  const code=input.binding
  const different=code.slice(0,i)+(code[i]==='0'?'1':'0')+code.slice(i+1)

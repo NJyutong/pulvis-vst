@@ -198,7 +198,11 @@ void Manager::importFile(const fs::path& path){
             applyUpdate(bytes,false);return;
         }
         if(path.extension()!=".pulvislicense"){message=Status::Damaged;return;}
-        auto data=read(path);
+        accept(read(path));
+    }catch(...){message=Status::Storage;}
+}
+void Manager::accept(const std::string& data){
+    try{
         initialize();
         auto parsed=verify(data,keys(),std::time(nullptr),activationCode());
         if(parsed.status!=Status::Valid){message=parsed.status;return;}
@@ -220,6 +224,25 @@ void Manager::remove(){
     try{fs::remove(file());load();}catch(...){message=Status::Storage;}
 }
 #ifdef _WIN32
+std::string clipboardCode(){
+    std::string code;
+    code.reserve(64);
+    if(!OpenClipboard(GetActiveWindow()))return {};
+    auto h=GetClipboardData(CF_UNICODETEXT);
+    if(h){
+        auto n=GlobalSize(h)/sizeof(wchar_t);
+        auto p=static_cast<const wchar_t*>(GlobalLock(h));
+        if(p){
+            for(size_t i=0;i<n&&i<=64&&p[i];++i){
+                if(p[i]>127||i==64){code.clear();break;}
+                code+=char(p[i]);
+            }
+            GlobalUnlock(h);
+        }
+    }
+    CloseClipboard();
+    return code;
+}
 bool copyBinding(const std::string& value){
     auto text=wide(value);
     auto bytes=(text.size()+1)*sizeof(wchar_t);

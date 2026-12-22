@@ -5,6 +5,14 @@
 #include <iterator>
 int main(int argc,char** argv){
     using namespace pulvis::licensing;
+    if(argc==3&&std::string(argv[1])=="activate"){
+        Manager m(argv[2],std::string(trustedKeys));
+        std::string code;std::getline(std::cin,code);
+        auto result=activate(m,code);
+        if(result!=Status::Valid)return 50+int(result);
+        Manager restart(argv[2],std::string(trustedKeys));restart.load();
+        return restart.current.status==Status::Valid&&restart.current.id==m.current.id?0:49;
+    }
     if(argc==4&&std::string(argv[1])=="remote"){
         auto data=fetchStatus(argv[2]);
         Decision d;
