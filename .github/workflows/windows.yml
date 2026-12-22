@@ -88,11 +88,21 @@ jobs:
           $zip = 'Pulvis-VST3-1.0-windows-x64-psal.zip'
           $exe = 'Pulvis-VST3-1.0-windows-x64.exe'
           [IO.Compression.ZipFile]::CreateFromDirectory("$PWD/payload","$PWD/dist/$zip")
+          "$((Get-FileHash -LiteralPath "dist/$exe").Hash)  $exe" | Set-Content "dist/$exe.sha256" -Encoding ascii
           $exe,$zip | ForEach-Object {
             $file = Get-Item -LiteralPath "dist/$_"
             if (!$file.Length) { throw "Empty package $_" }
             "$((Get-FileHash $file.FullName).Hash)  $_"
           } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Upload Windows-x64 installer
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Pulvis-Windows-x64-Installer
+          path: |
+            dist/Pulvis-VST3-1.0-windows-x64.exe
+            dist/Pulvis-VST3-1.0-windows-x64.exe.sha256
+          compression-level: 0
+          if-no-files-found: error
       - name: Save Windows audit evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

@@ -167,6 +167,15 @@ jobs:
             codesign --verify --strict --deep "$copy"
             "$(cat build/macos-validator.txt)" "$copy"
           done
+      - name: Upload macOS-Universal installer
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Pulvis-macOS-Universal-Installer
+          path: |
+            dist/Pulvis-1.0-macos-universal.pkg
+            dist/Pulvis-1.0-macos-universal.pkg.sha256
+          compression-level: 0
+          if-no-files-found: error
       - name: Save logs
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
