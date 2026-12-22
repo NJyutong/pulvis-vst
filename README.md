@@ -6,6 +6,15 @@
 
 </div>
 
+> [!IMPORTANT]
+> **Commercial licensing and enquiries · [njyutongz@gmail.com](mailto:njyutongz@gmail.com)**
+>
+> **Free**　Personal Free · Emerging Creator
+>
+> **Paid**　Commercial Project · Commercial Artist · Commercial Studio · Enterprise · OEM / Integration
+>
+> **Commercial music production or release requires a paid license.**
+
 <p align="center"><strong>Freeze time. Let tones climb.</strong></p>
 
 Pulvis is a granular synthesis suite for Windows and macOS. Turn the decay of a piano chord into a sustained pad, scan a field recording one grain at a time, or build a shifting lead from a single waveform. One audio effect and two MIDI instruments share the same controls for grain length, density and spread.
@@ -21,6 +30,22 @@ Pulvis is a granular synthesis suite for Windows and macOS. Turn the decay of a 
 - **Pulvis Grain Osc** creates grains from a sine, triangle, sawtooth or square wave. Adjust phase warp and scatter to move from a steady tone to a wider texture.
 
 All three default to stereo. A mono output averages the two channels. Freeze accepts mono or stereo input. The instruments follow the most recently pressed note and return to the last key still held.
+
+## Free and paid licenses
+
+Include your intended use and the license you’re interested in. Personal Free requires no registration or activation.
+
+| Cost | License | Coverage |
+|---|---|---|
+| Free | Personal Free | Personal noncommercial music production and release, noncommercial education and research |
+| Free | Emerging Creator | Noncommercial use by eligible independent creators and small studios who self-declare under §3 |
+| Paid | Commercial Project | One named commercial music project (Single Project License) |
+| Paid | Commercial Artist | One artist’s commercial work (Lifetime Artist License for a perpetual buyout) |
+| Paid | Commercial Studio | One named studio’s commercial work (Lifetime Studio License for a perpetual buyout) |
+| Paid | Enterprise | Organizational use under a separate agreement |
+| Paid | OEM / Integration | Product integration, bundling or white labeling under a separate agreement |
+
+**Commercial music production or release requires a paid license**, including for Emerging Creators. See the [commercial terms](COMMERCIAL_LICENSE.md) for buyouts and separately agreed fixed terms.
 
 ## Downloads and installation
 
