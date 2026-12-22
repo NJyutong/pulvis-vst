@@ -9,7 +9,10 @@
 > [!IMPORTANT]
 > **Commercial licensing and enquiries · [njyutongz@gmail.com](mailto:njyutongz@gmail.com)**
 >
-> **Free**　Personal Free · Emerging Creator
+> **Free licenses**
+>
+> - **Personal Free** — Hobbyists and independent musicians can make and release music for noncommercial purposes, free forever. Students, teachers and researchers can use Pulvis for noncommercial study, teaching and academic research.
+> - **Emerging Creator** — Independent musicians, producers, composers, arrangers and small studios starting out can self-declare eligibility if making music is their main activity and they have **no more than 20,000 followers or subscribers on any one platform**. Counts across platforms are never added together.
 >
 > **Paid**　Commercial Project · Commercial Artist · Commercial Studio · Enterprise · OEM / Integration
 >
